@@ -1,0 +1,1621 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spreadsheet Functions</title>
+<script>try{var t=localStorage.getItem('bilim-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one slide per screen on graph paper; explanation left, a live mini spreadsheet right; stacks to one column on phones */
+:root{
+  --paper:#edf3ef; --grid:rgba(31,94,70,.075); --surface:#ffffff; --ink:#132d27; --muted:#526d66; --line:#cad9d2;
+  --accent:#17804f; --accent-ink:#ffffff; --accent-soft:#d3ecdf; --blue:#2559c9; --ok:#137a3a; --bad:#b42318; --bad-soft:#fde4e1; --ok-soft:#dcf3e4;
+  --gridline:#dde5e1; --head:#f2f6f4; --sel:#1a73e8; --sel-soft:rgba(26,115,232,.12);
+  --r0:#d9650a; --r1:#9334c9; --r2:#1a73e8; --r3:#188038; --r4:#d93025; --r5:#00897b;
+  --shadow:rgba(19,45,39,.3);
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0e1916; --grid:rgba(140,210,175,.06); --surface:#14231f; --ink:#e1eee8; --muted:#93aba3; --line:#26403a;
+    --accent:#4cc48a; --accent-ink:#06201a; --accent-soft:#173b2d; --blue:#86aefc; --ok:#5fd38d; --bad:#ff8a7a; --bad-soft:#3a1d1a; --ok-soft:#173b2a;
+    --gridline:#29403a; --head:#182b26; --sel:#8ab4f8; --sel-soft:rgba(138,180,248,.16);
+    --r0:#ffa95e; --r1:#d29bff; --r2:#8ab4f8; --r3:#6fd49a; --r4:#ff8a7a; --r5:#5fd6c6;
+    --shadow:rgba(0,0,0,.6); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+    --paper:#0e1916; --grid:rgba(140,210,175,.06); --surface:#14231f; --ink:#e1eee8; --muted:#93aba3; --line:#26403a;
+    --accent:#4cc48a; --accent-ink:#06201a; --accent-soft:#173b2d; --blue:#86aefc; --ok:#5fd38d; --bad:#ff8a7a; --bad-soft:#3a1d1a; --ok-soft:#173b2a;
+    --gridline:#29403a; --head:#182b26; --sel:#8ab4f8; --sel-soft:rgba(138,180,248,.16);
+    --r0:#ffa95e; --r1:#d29bff; --r2:#8ab4f8; --r3:#6fd49a; --r4:#ff8a7a; --r5:#5fd6c6;
+    --shadow:rgba(0,0,0,.6); color-scheme:dark;
+  }
+:root[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box}
+html{height:100%}
+body{
+  margin:0; height:100%; display:flex; flex-direction:column; overflow:hidden;
+  background-color:var(--paper); color:var(--ink); font:400 1.06rem/1.55 var(--body);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;
+}
+h1,h2,h3{font-family:var(--display); line-height:1.05; margin:0; text-wrap:balance; letter-spacing:-.015em}
+h1{font-size:clamp(2.6rem,6.4vw,4.8rem); font-weight:800}
+h2{font-size:clamp(1.8rem,3.6vw,2.7rem); font-weight:700}
+h3{font-size:1.2rem; font-weight:700}
+p{margin:0}
+code{font-family:var(--mono); font-size:.92em; background:var(--accent-soft); padding:.08em .35em; border-radius:5px}
+h2 code{background:none; padding:0; font-size:.86em; color:var(--accent)}
+.hl{color:var(--accent)}
+a{color:var(--accent)}
+
+.theme-btn{display:inline-flex; align-items:center; gap:6px; height:38px; padding:0 13px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font:600 .82rem var(--body); cursor:pointer; flex:none}
+.theme-btn:hover{border-color:var(--accent); color:var(--accent)}
+.theme-btn svg{width:17px; height:17px; flex:none}
+@media (max-width:780px){ .bar .theme-btn span{display:none} .bar .theme-btn{padding:0; width:38px; justify-content:center} }
+/* deck */
+.deck{position:relative; flex:1; min-height:0}
+.slide{position:absolute; inset:0; overflow-y:auto; overflow-x:hidden; opacity:0; visibility:hidden; transform:translateX(40px);
+  transition:opacity .45s ease, transform .55s cubic-bezier(.2,.7,.2,1), visibility 0s linear .55s}
+.slide.before{transform:translateX(-40px)}
+.slide.active{opacity:1; visibility:visible; transform:none; transition:opacity .45s ease, transform .55s cubic-bezier(.2,.7,.2,1)}
+.slide-inner{max-width:1200px; margin:0 auto; min-height:100%; padding-block:clamp(24px,5vh,56px) 40px;
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex; flex-direction:column; gap:26px; justify-content:center}
+.slide.active .slide-inner > *, .slide.active .split > *{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+.slide.active .slide-inner > *:nth-child(2), .slide.active .split > *:nth-child(2){animation-delay:.12s}
+.slide.active .slide-inner > *:nth-child(3){animation-delay:.22s}
+@keyframes rise{from{opacity:0; transform:translateY(18px)} to{opacity:1; transform:none}}
+.split{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(24px,4vw,52px); align-items:start}
+.split > *{min-width:0}
+.stack{display:flex; flex-direction:column; gap:16px; min-width:0}
+.eyebrow{font:600 .78rem/1 var(--mono); text-transform:uppercase; letter-spacing:.12em; color:var(--accent)}
+.slide-head{display:flex; flex-direction:column; gap:12px}
+.lead{font-size:1.2rem; max-width:60ch}
+.muted{color:var(--muted)}
+.points{margin:0; padding-left:1.2em; display:flex; flex-direction:column; gap:9px; max-width:62ch}
+.points li::marker{color:var(--accent)}
+.note{border-left:3px solid var(--accent); padding:4px 0 4px 14px; color:var(--muted); max-width:62ch}
+.keys{font:400 .85rem var(--mono); color:var(--muted)}
+kbd{font-family:var(--mono); font-size:.85em; border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:0 6px; background:var(--surface)}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px 18px}
+
+/* objectives */
+.goals{list-style:none; margin:0; padding:0; display:grid; gap:10px; max-width:520px}
+.goals li{display:flex; gap:14px; align-items:baseline; padding:12px 16px; background:var(--surface); border:1px solid var(--line); border-radius:10px}
+.goals b{font:600 .95rem var(--mono); color:var(--accent); white-space:nowrap}
+
+/* buttons */
+.btn{font:700 .95rem/1 var(--body); border-radius:8px; padding:10px 16px; cursor:pointer; border:1px solid var(--line); background:var(--surface); color:var(--ink); display:inline-flex; align-items:center; gap:8px; transition:transform .12s, border-color .2s; text-decoration:none}
+.btn:hover{border-color:var(--accent)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.btn.small{padding:7px 12px; font-size:.85rem}
+.btn svg{width:16px; height:16px}
+:focus-visible{outline:3px solid var(--blue); outline-offset:2px}
+.row{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+
+/* ---------- mini spreadsheet ---------- */
+.sheet-host{display:flex; flex-direction:column; gap:10px; min-width:0}
+.sheet{background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 22px 44px -30px var(--shadow); outline:none; min-width:0}
+.sheet:focus-visible{box-shadow:0 0 0 3px var(--blue)}
+.fbar{display:flex; align-items:center; gap:10px; padding:6px 10px; border-bottom:1px solid var(--gridline); font:400 .95rem var(--mono); min-height:40px}
+.nb{min-width:4.5ch; font-weight:600; color:var(--muted); border-right:1px solid var(--gridline); padding-right:10px; white-space:nowrap}
+.fx{font:italic 600 1rem Georgia,serif; color:var(--muted)}
+.fdisp,.fin{flex:1; min-width:0; font:400 .95rem var(--mono); color:var(--ink); padding:4px 6px; border-radius:5px; white-space:pre; overflow:hidden; text-overflow:ellipsis}
+.fdisp{cursor:text; min-height:1.7em}
+.fin{border:1px solid var(--sel); background:var(--surface); outline:none}
+.gridwrap{overflow:auto; max-width:100%}
+table.grid{border-collapse:collapse; table-layout:fixed; font:400 .95rem var(--body); user-select:none; -webkit-user-select:none}
+.grid th{background:var(--head); color:var(--muted); font:600 .72rem var(--mono); border:1px solid var(--gridline); height:26px; padding:0 4px; text-align:center}
+.grid th.hsel{background:var(--sel-soft); color:var(--sel)}
+.grid td{border:1px solid var(--gridline); height:32px; padding:0 8px; position:relative; white-space:nowrap; overflow:visible; font-variant-numeric:tabular-nums; cursor:cell}
+.grid td .v{display:block; overflow:hidden; text-overflow:ellipsis}
+.grid td.num{text-align:right}
+.grid td.fml{font-family:var(--mono); font-size:.82rem; text-align:left; color:var(--muted)}
+.grid td.err .v{color:var(--bad); font-weight:700; text-align:center}
+.grid td.inrange{background:var(--sel-soft)}
+.grid td.sel::after{content:""; position:absolute; inset:-1px; border:2px solid var(--sel); pointer-events:none; z-index:2}
+.grid td.ref::before{content:""; position:absolute; inset:0; border:2px dashed var(--rc); background:color-mix(in srgb, var(--rc) 12%, transparent); pointer-events:none; z-index:1}
+.grid td.clip::after{content:""; position:absolute; inset:-1px; border:2px dashed var(--sel); pointer-events:none; z-index:2; animation:ants .8s linear infinite}
+.grid td.sel.clip::after{border-style:solid}
+@keyframes ants{50%{opacity:.35}}
+.grid td.pasted{animation:pasted .9s ease}
+@keyframes pasted{0%{background:color-mix(in srgb, var(--sel) 35%, transparent)}100%{background:transparent}}
+.grid td.good{animation:good 1.2s ease}
+@keyframes good{0%,40%{background:var(--ok-soft)}100%{background:transparent}}
+.cellin{position:absolute; left:-1px; top:-1px; height:calc(100% + 2px); min-width:calc(100% + 2px); z-index:5; border:2px solid var(--sel); background:var(--surface); color:var(--ink); font:400 .95rem var(--mono); padding:0 6px; outline:none; box-shadow:0 6px 18px -8px var(--shadow)}
+.tools{display:flex; flex-wrap:wrap; gap:6px; padding:8px 10px; border-top:1px solid var(--gridline); background:var(--head)}
+.tools button{font:600 .8rem var(--body); padding:6px 10px; border-radius:6px; border:1px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer}
+.tools button:hover{border-color:var(--sel)}
+.tools button[aria-pressed="true"]{background:var(--sel); border-color:var(--sel); color:var(--surface)}
+.caption{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; min-height:44px}
+.say{font-size:1rem; color:var(--ink); flex:1; min-width:0}
+.say b,.say code{color:var(--accent)}
+
+/* operators */
+.opslist{list-style:none; margin:0; padding:0; display:grid; gap:10px; max-width:560px}
+.op{width:100%; display:grid; grid-template-columns:48px minmax(0,1fr) auto; align-items:center; gap:14px; text-align:left;
+  padding:10px 16px 10px 10px; border-radius:14px; border:1px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer;
+  font:400 1rem var(--body); transition:transform .18s cubic-bezier(.2,.7,.2,1), border-color .18s, box-shadow .18s, background .18s}
+.op:hover{transform:translateX(4px); border-color:var(--accent)}
+.op .sym{width:48px; height:48px; border-radius:11px; display:grid; place-items:center; background:var(--accent-soft); color:var(--accent); font:700 1.6rem/1 var(--mono); transition:background .18s, color .18s}
+.op .txt{display:flex; flex-direction:column; gap:2px; min-width:0}
+.op .name{font:700 1.08rem/1.2 var(--display)}
+.op .ex{font:400 .86rem var(--mono); color:var(--muted)}
+.op .res{font:700 1.05rem var(--mono); color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+.op[aria-pressed="true"]{border-color:var(--accent); background:var(--accent-soft); box-shadow:0 14px 30px -22px var(--shadow)}
+.op[aria-pressed="true"] .sym{background:var(--accent); color:var(--accent-ink)}
+.op[aria-pressed="true"] .res{color:var(--accent)}
+@media (prefers-reduced-motion:reduce){ .op{transition:none} .op:hover{transform:none} }
+
+/* address readout */
+.readout{display:flex; align-items:baseline; gap:16px; flex-wrap:wrap}
+.readout .big{font:800 clamp(3rem,8vw,5rem)/1 var(--display); color:var(--accent); font-variant-numeric:tabular-nums; min-width:3ch}
+.readout .parts{color:var(--muted)}
+.readout .parts b{color:var(--ink)}
+
+/* step lists synced to demos */
+.live-steps{list-style:none; margin:0; padding:0; display:grid; gap:8px; counter-reset:s}
+.live-steps li{counter-increment:s; position:relative; padding:10px 12px 10px 56px; min-height:52px; border-radius:10px; border:1px solid transparent; transition:background .3s, border-color .3s}
+.live-steps li::before{content:counter(s); position:absolute; left:12px; top:10px; font:800 1rem/2rem var(--display); width:2rem; height:2rem; text-align:center; border-radius:50%; background:var(--accent-soft); color:var(--accent)}
+.live-steps li.now{background:var(--surface); border-color:var(--accent)}
+.live-steps li.now::before{background:var(--accent); color:var(--accent-ink)}
+
+/* reference lab */
+.reftable{width:100%; border-collapse:collapse; background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden}
+.reftable td{padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top}
+.reftable tr:last-child td{border-bottom:0}
+.reftable td:first-child{font:700 1rem var(--mono); color:var(--accent); white-space:nowrap; width:5.5rem}
+.refpick{display:flex; flex-wrap:wrap; gap:8px}
+.refpick button{font:700 1rem var(--mono); padding:8px 14px; border-radius:8px; border:1px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer}
+.refpick button[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.refwrap{overflow-x:auto}
+.refgrid{border-collapse:collapse; table-layout:fixed; background:var(--surface); font:400 .9rem var(--mono)}
+.refgrid th{background:var(--head); color:var(--muted); font:600 .72rem var(--mono); border:1px solid var(--gridline); height:26px; width:84px}
+.refgrid th:first-child{width:40px}
+.refgrid td{border:1px solid var(--gridline); height:44px; text-align:center; animation:pop .45s cubic-bezier(.2,.7,.2,1) both}
+.refgrid td.src{background:var(--sel-soft); box-shadow:inset 0 0 0 2px var(--sel)}
+.refgrid .chg{color:var(--r2); font-weight:600}
+.refgrid .fix{color:var(--r0); font-weight:700}
+@keyframes pop{from{opacity:0; transform:scale(.85)} to{opacity:1; transform:none}}
+.legend{display:flex; gap:16px; flex-wrap:wrap; font-size:.92rem; color:var(--muted)}
+.legend span::before{content:""; display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; background:var(--c)}
+
+/* errors */
+.errlist{list-style:none; margin:0; padding:0; display:grid; gap:10px}
+.errlist li{display:grid; grid-template-columns:6.5rem minmax(0,1fr); gap:12px; align-items:baseline; padding:10px 14px; background:var(--surface); border:1px solid var(--line); border-radius:10px}
+.errlist b{font:700 .95rem var(--mono); color:var(--bad)}
+
+/* quiz */
+.quiz{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px}
+.q{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:12px; min-width:0}
+.opts{display:flex; flex-direction:column; gap:8px}
+.opt{text-align:left; font:400 .98rem var(--body); padding:10px 12px; border-radius:8px; border:1px solid var(--line); background:transparent; color:var(--ink); cursor:pointer}
+.opt:hover{border-color:var(--accent)}
+.opt.right{background:var(--ok-soft); border-color:var(--ok); font-weight:700}
+.opt.wrong{background:var(--bad-soft); border-color:var(--bad)}
+.opt code{background:none; padding:0}
+.why{font-size:.95rem; color:var(--muted)}
+.why b{color:var(--ok)}
+
+/* practice */
+.howto{counter-reset:s; list-style:none; margin:0; padding:0; display:grid; gap:12px; max-width:62ch}
+.howto li{counter-increment:s; display:grid; grid-template-columns:2.2rem minmax(0,1fr); gap:12px; align-items:start}
+.howto li::before{content:counter(s); font:800 1.1rem/2.2rem var(--display); width:2.2rem; height:2.2rem; text-align:center; border-radius:50%; background:var(--accent); color:var(--accent-ink)}
+.tasklist{list-style:none; margin:0; padding:0; display:grid; gap:8px}
+.tasklist button{width:100%; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; text-align:left; padding:12px 14px; border-radius:10px; border:1px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer; font:700 1rem var(--body)}
+.tasklist button:hover{border-color:var(--accent)}
+.chips{display:flex; flex-wrap:wrap; gap:6px}
+.chip{font:600 .74rem/1 var(--mono); padding:5px 8px; border-radius:999px; background:var(--accent-soft); color:var(--ink)}
+.site-link{display:flex; flex-direction:column; gap:8px; padding:16px 18px; border-radius:12px; border:2px solid var(--accent); background:var(--accent-soft); color:var(--ink); text-decoration:none; transition:transform .15s}
+.site-link:hover{transform:translateY(-2px)}
+.site-link b{font:800 clamp(1.2rem,2.6vw,1.6rem)/1.1 var(--display); color:var(--accent); overflow-wrap:anywhere}
+.task .slide-head{flex-direction:row; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap}
+.task .steps{margin:0; padding-left:1.2em; display:grid; gap:6px}
+details.hint{border:1px dashed var(--line); border-radius:10px; padding:10px 14px; background:var(--surface)}
+details.hint summary{cursor:pointer; font-weight:700; color:var(--accent)}
+details.hint p{margin-top:8px}
+.results{list-style:none; margin:0; padding:0; display:grid; gap:8px}
+.results li{display:grid; grid-template-columns:1.6rem minmax(0,1fr); gap:8px; align-items:start; padding:10px 12px; border-radius:8px; background:var(--surface); border:1px solid var(--line)}
+.results li.ok{border-color:var(--ok); background:var(--ok-soft)}
+.results li.no{border-color:var(--bad); background:var(--bad-soft)}
+.results .ic{font:800 1rem/1.4 var(--display)}
+.results li.ok .ic{color:var(--ok)} .results li.no .ic{color:var(--bad)}
+.results small{display:block; color:var(--muted); font-size:.9rem}
+.win{font:800 1.3rem var(--display); color:var(--ok)}
+.machine{max-width:100%; height:auto}
+.mq{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
+
+/* summary */
+.table-wrap{overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:var(--surface)}
+table.sum{border-collapse:collapse; width:100%; min-width:460px}
+.sum th,.sum td{text-align:left; padding:9px 14px; border-bottom:1px solid var(--line); vertical-align:top}
+.sum th{font:600 .75rem var(--mono); text-transform:uppercase; letter-spacing:.08em; color:var(--muted)}
+.sum tr:last-child td{border-bottom:0}
+.sum td code{background:none; padding:0; color:var(--accent); font-weight:600; white-space:nowrap}
+.terms{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 24px; font-size:.95rem}
+.terms b{color:var(--ink)}
+.terms span{color:var(--muted)}
+
+/* bottom bar */
+.bar{display:flex; align-items:center; gap:14px; padding-block:10px; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px)); background:var(--surface); border-top:1px solid var(--line)}
+.nav-btn{width:44px; height:44px; flex:none; border-radius:50%; border:1px solid var(--line); background:var(--paper); color:var(--ink); cursor:pointer; display:grid; place-items:center}
+.nav-btn:hover{border-color:var(--accent); color:var(--accent)}
+.nav-btn:disabled{opacity:.35; cursor:default}
+.nav-btn svg{width:20px; height:20px}
+.bar-mid{flex:1; min-width:4.5rem; display:flex; flex-direction:column; gap:6px}
+.bar-title{display:flex; gap:12px; align-items:baseline; font-size:.92rem; min-width:0}
+#count{font:600 .82rem var(--mono); color:var(--accent); font-variant-numeric:tabular-nums; flex:none}
+#stitle{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--muted)}
+.progress{height:4px; border-radius:4px; background:var(--accent-soft); overflow:hidden}
+.progress span{display:block; height:100%; width:0; background:var(--accent); transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.home-link{font:600 .8rem var(--mono); color:var(--muted); text-decoration:none; flex:none}
+.speed{display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; flex:none}
+.speed button{border:0; background:transparent; color:var(--muted); font:600 .8rem var(--body); padding:8px 10px; cursor:pointer}
+.speed button + button{border-left:1px solid var(--line)}
+.speed button:hover{color:var(--ink)}
+.speed button[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink)}
+.speed-label{font:600 .72rem var(--mono); color:var(--muted); text-transform:uppercase; letter-spacing:.08em; flex:none}
+@media (max-width:900px){ .speed-label{display:none} }
+@media (max-width:620px){ .speed button{padding:8px 6px; font-size:.72rem} }
+.home-link:hover{color:var(--accent)}
+
+@media (max-width:960px){
+  .split{grid-template-columns:minmax(0,1fr)}
+  .quiz{grid-template-columns:minmax(0,1fr)}
+  .slide-inner{justify-content:flex-start}
+}
+@media (max-width:620px){
+  #stitle,.home-link{display:none}
+  .terms{grid-template-columns:minmax(0,1fr)}
+  .errlist li{grid-template-columns:minmax(0,1fr); gap:2px}
+  .mq{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  .slide,.slide.active{transition:none; transform:none}
+  .slide.active .slide-inner > *, .slide.active .split > *, .refgrid td{animation:none}
+}
+
+/* ---------- functions lesson ---------- */
+.machine{display:flex; align-items:center; justify-content:center; gap:clamp(8px,2vw,18px); flex-wrap:wrap; padding:22px 16px}
+.m-in,.m-out{display:flex; flex-direction:column; align-items:center; gap:8px; min-width:72px}
+.m-cap{font:600 .7rem var(--mono); letter-spacing:.08em; color:var(--muted)}
+.mchip{display:grid; place-items:center; width:52px; height:40px; border-radius:10px; background:var(--accent-soft); border:2px solid var(--accent); font:700 1.1rem var(--mono); color:var(--ink)}
+.mchip.out{background:var(--accent); color:var(--accent-ink); width:auto; min-width:52px; padding:0 10px}
+.m-box{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; min-width:130px; height:92px; padding:0 16px; border-radius:16px; border:3px solid var(--ink); background:var(--surface)}
+.m-label{font:800 1.5rem var(--display); color:var(--accent)}
+.m-box small{font:600 .68rem var(--mono); letter-spacing:.08em; color:var(--muted)}
+.m-arrow{font:700 1.6rem var(--mono); color:var(--muted)}
+.machine.run .mchip.a,.machine.run .mchip.b{animation:feed 3.2s cubic-bezier(.3,.7,.2,1) infinite}
+.machine.run .mchip.b{animation-delay:.12s}
+.machine.run .m-box{animation:crunch 3.2s ease infinite}
+.machine.run .mchip.out{animation:emit 3.2s cubic-bezier(.3,.7,.2,1) infinite}
+@keyframes feed{0%,8%{transform:none; opacity:1} 38%{transform:translateX(70px) scale(.6); opacity:0} 39%,90%{transform:none; opacity:0} 100%{opacity:1}}
+@keyframes crunch{0%,38%{transform:none; border-color:var(--ink)} 45%{transform:scale(1.06); border-color:var(--accent)} 55%,100%{transform:none; border-color:var(--ink)}}
+@keyframes emit{0%,48%{transform:translateX(-50px) scale(.6); opacity:0} 62%,90%{transform:none; opacity:1} 100%{opacity:0}}
+.anatomy{display:flex; flex-wrap:wrap; align-items:flex-start; gap:4px 22px; font:700 clamp(1.8rem,4vw,2.6rem)/1 var(--mono)}
+.anatomy .part{display:flex; flex-direction:column; align-items:center; gap:8px}
+.anatomy small{font:600 .72rem var(--body); color:var(--muted); white-space:nowrap}
+.anatomy .fn b{color:var(--accent)}
+.anatomy .arg b{color:var(--blue)}
+.anatomy .fn small,.anatomy .arg small{border-top:2px solid currentColor; padding-top:4px}
+.wallet-grid{display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:22px; align-items:start}
+.wallet-grid > *{min-width:0}
+.live-steps.small li{font-size:.95rem; padding-block:8px}
+.split.wide{grid-template-columns:minmax(260px,380px) minmax(0,1fr)}
+@media (max-width:1100px){ .wallet-grid{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:960px){ .split.wide{grid-template-columns:minmax(0,1fr)} }
+@media (prefers-reduced-motion:reduce){ .machine.run *{animation:none !important} }
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<!-- 1 -->
+<section class="slide" data-title="Functions">
+  <div class="slide-inner">
+    <div class="split">
+      <div class="stack">
+        <p class="eyebrow">Grade 8 · Chapter 2.5</p>
+        <h1>Spreadsheet <span class="hl">Functions</span></h1>
+        <p class="lead">How would you calculate the average of your marks for the first term? With one short function.</p>
+        <ul class="goals">
+          <li><b>You will</b><span>identify Google Sheets functions</span></li>
+          <li><b>You will</b><span>apply functions to real data: marks, money, movies</span></li>
+        </ul>
+        <p class="keys">Next slide: <kbd>→</kbd> · Back: <kbd>←</kbd> · Every sheet in this lesson is live: click a cell and type.</p>
+      </div>
+      <div class="sheet-host" data-demo="hero"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-title="What is a function?">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="eyebrow">Functions</p>
+      <h2>A function is a ready-made formula</h2>
+    </header>
+    <div class="split">
+      <div class="stack">
+        <p class="lead">Functions are <b>predefined</b> formulas of Google Sheets. You give a function some input, and it gives back one answer.</p>
+        <div class="machine card" aria-label="Function machine: input goes in, output comes out">
+          <div class="m-in"><span class="m-cap">INPUT x</span><span class="mchip a">7</span><span class="mchip b">3</span></div>
+          <div class="m-arrow" aria-hidden="true">→</div>
+          <div class="m-box"><span class="m-label" id="mLabel">SUM</span><small>FUNCTION f</small></div>
+          <div class="m-arrow" aria-hidden="true">→</div>
+          <div class="m-out"><span class="m-cap">OUTPUT f(x)</span><span class="mchip out" id="mOut">10</span></div>
+        </div>
+        <div class="anatomy" aria-label="Parts of a function">
+          <span class="part"><b>=</b><small>Equals sign</small></span>
+          <span class="part fn"><b>SUM</b><small>Function name</small></span>
+          <span class="part"><b>(</b><small>&nbsp;</small></span>
+          <span class="part arg"><b>A1:A2</b><small>Argument</small></span>
+          <span class="part"><b>)</b><small>&nbsp;</small></span>
+        </div>
+      </div>
+      <div class="sheet-host" data-demo="machine"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-title="Formula or function?">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="eyebrow">Formula vs function</p>
+      <h2>Same answer, much shorter</h2>
+    </header>
+    <div class="split">
+      <div class="stack">
+        <ul class="points">
+          <li>A <b>formula</b> is any calculation you write yourself: <code>=A1+A2+A3</code>.</li>
+          <li>A <b>function</b> is a named formula that Google Sheets already knows: <code>=SUM(A1:A3)</code>.</li>
+          <li>Functions go inside formulas. Every function still starts with <code>=</code>.</li>
+          <li>Adding 100 cells by hand is a very long formula. <code>=SUM(A1:A100)</code> stays short.</li>
+        </ul>
+      </div>
+      <div class="sheet-host" data-demo="fvf"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-title="Range">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="eyebrow">Range</p>
+      <h2>A range is a block of cells</h2>
+    </header>
+    <div class="split">
+      <div class="stack">
+        <p>A <b>range</b> is a selection of cells, rows or columns. It is written as the first cell, a colon, and the last cell.</p>
+        <div class="card readout" style="flex-direction:column; align-items:flex-start; gap:6px">
+          <span class="big" id="rangeBig">A1:C4</span>
+          <span class="parts" id="rangeParts">3 columns × 4 rows = <b>12 cells</b></span>
+        </div>
+        <p class="muted">Drag over cells in the sheet to make your own range.</p>
+        <p class="note"><b>Keep in mind:</b> you can use several ranges, separated by commas. <code>=SUM(A1:A3, C1:C2, E1)</code> adds three separate ranges.</p>
+      </div>
+      <div class="sheet-host" data-demo="range"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-title="Basic functions">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="eyebrow">Examples of functions</p>
+      <h2>Six functions you will use every day</h2>
+    </header>
+    <div class="split">
+      <div class="stack">
+        <ul class="opslist" id="fnList"></ul>
+        <p class="note"><b>COUNT</b> counts only cells with <b>numbers</b>, so "absent" is skipped. <b>COUNTA</b> counts every non-empty cell.</p>
+      </div>
+      <div class="sheet-host" data-demo="five"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-title="My wallet">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="eyebrow">Project from the book</p>
+      <h2>MY WALLET: count your incomes and expenses</h2>
+      <p class="muted">Incomes are positive numbers, expenses are negative. Watch the functions fill the "My account" table.</p>
+    </header>
+    <div class="wallet-grid">
+      <div class="sheet-host" data-demo="wallet"></div>
+      <ol class="live-steps small" data-steps="wallet">
+        <li>Money available: <code>=SUM(C3:C13)</code></li>
+        <li>Number of incomes and expenses: <code>=COUNT(C3:C13)</code></li>
+        <li>Average income and expense: <code>=AVERAGE(C3:C13)</code></li>
+        <li>Highest income: <code>=MAX(C3:C13)</code></li>
+        <li>Highest expense is the smallest number: <code>=MIN(C3:C13)</code></li>
+        <li>Total for Snickers: <code>=SUMIF(B3:B13, G8, C3:C13)</code></li>
+        <li>How many times: <code>=COUNTIF(B3:B13, G8)</code></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-title="SUMIF and COUNTIF">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="eyebrow">Functions with a rule</p>
+      <h2><code>SUMIF</code> and <code>COUNTIF</code> only use the cells that match</h2>
+    </header>
+    <div class="split">
+      <div class="stack">
+        <table class="reftable">
+          <tr><td>COUNTIF</td><td><code>COUNTIF(where to look, rule)</code> counts the cells that match the rule.</td></tr>
+          <tr><td>SUMIF</td><td><code>SUMIF(where to look, rule, what to add)</code> adds only the matching rows.</td></tr>
+        </table>
+        <p>A rule can be a word in quotes <code>"Snickers"</code>, a cell like <code>G8</code>, or a comparison like <code>"&gt;0"</code> or <code>"&lt;=200"</code>.</p>
+        <ul class="opslist" id="ifList"></ul>
+      </div>
+      <div class="sheet-host" data-demo="ifs"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-title="Quick check">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="eyebrow">Quick check</p>
+      <h2>Which function, which answer?</h2>
+      <p class="muted">Click an answer. The explanation appears when you find the right one.</p>
+    </header>
+    <div class="quiz">
+      <div class="q">
+        <p><b>How many cells are in the range <code>B2:D5</code>?</b></p>
+        <div class="opts">
+          <button class="opt"><code>8</code></button>
+          <button class="opt" data-right><code>12</code></button>
+          <button class="opt"><code>15</code></button>
+        </div>
+        <p class="why" hidden><b>12.</b> Columns B, C, D are 3 columns, rows 2 to 5 are 4 rows: 3 × 4 = 12.</p>
+      </div>
+      <div class="q">
+        <p><b>A1:A5 holds 5, "hi", 7, an empty cell and 3. What does <code>=COUNT(A1:A5)</code> show?</b></p>
+        <div class="opts">
+          <button class="opt" data-right><code>3</code></button>
+          <button class="opt"><code>4</code></button>
+          <button class="opt"><code>5</code></button>
+        </div>
+        <p class="why" hidden><b>3.</b> COUNT only counts numbers. COUNTA would give 4.</p>
+      </div>
+      <div class="q">
+        <p><b>In MY WALLET, expenses are negative. Which function finds the biggest expense?</b></p>
+        <div class="opts">
+          <button class="opt"><code>MAX</code></button>
+          <button class="opt" data-right><code>MIN</code></button>
+          <button class="opt"><code>COUNT</code></button>
+        </div>
+        <p class="why" hidden><b>MIN.</b> −3000 is the smallest number, and it is the biggest expense.</p>
+      </div>
+      <div class="q">
+        <p><b>A1:A3 = Pepsi, Snickers, Pepsi and B1:B3 = 150, 200, 250. What does <code>=SUMIF(A1:A3, "Pepsi", B1:B3)</code> show?</b></p>
+        <div class="opts">
+          <button class="opt"><code>2</code></button>
+          <button class="opt"><code>600</code></button>
+          <button class="opt" data-right><code>400</code></button>
+        </div>
+        <p class="why" hidden><b>400.</b> Only the Pepsi rows are added: 150 + 250.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-title="Practice time">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="eyebrow">Practice</p>
+      <h2>Your turn: six function tasks</h2>
+    </header>
+    <div class="split">
+      <div class="stack">
+        <ol class="howto">
+          <li><span>Read the task. Click a cell, type a function like <code>=SUM(B2:B9)</code>, and press <kbd>Enter</kbd>.</span></li>
+          <li><span>Tip: type <code>=SUM(</code>, then drag over cells to insert the range.</span></li>
+          <li><span>Press <b>Check my sheet</b>. It also tests your functions with other data, so typed answers will not pass.</span></li>
+          <li><span>Then do the same in Google Sheets. The movie task is for pairs.</span></li>
+        </ol>
+        <div class="row">
+          <a class="btn primary" href="https://sheets.new" target="_blank" rel="noopener">Open a new Google Sheet</a>
+        </div>
+        <a class="site-link" href="https://byerbol.github.io/bilim" target="_blank" rel="noopener">
+          <span class="eyebrow">Open this lesson on your device</span>
+          <b>byerbol.github.io/bilim</b>
+        </a>
+      </div>
+      <div class="stack">
+        <p class="eyebrow">Jump to a task</p>
+        <ul class="tasklist" id="tasklist"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- task slides are inserted here -->
+
+<section class="slide" data-title="Summary" id="summary">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="eyebrow">Summary</p>
+      <h2>Cheat sheet</h2>
+    </header>
+    <div class="split">
+      <div class="stack">
+        <div class="table-wrap">
+          <table class="sum">
+            <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+            <tbody>
+              <tr><td><code>SUM</code></td><td>Finds the sum of cells</td></tr>
+              <tr><td><code>AVERAGE</code></td><td>Finds the average of cells</td></tr>
+              <tr><td><code>COUNT</code></td><td>Counts cells with numbers</td></tr>
+              <tr><td><code>COUNTA</code></td><td>Counts non-empty cells</td></tr>
+              <tr><td><code>MAX</code> / <code>MIN</code></td><td>Returns the highest / lowest number</td></tr>
+              <tr><td><code>SUMIF</code></td><td>Adds only the values that match a rule</td></tr>
+              <tr><td><code>COUNTIF</code></td><td>Counts only the values that match a rule</td></tr>
+              <tr><td><code>A1:C4</code></td><td>A range: 3 columns × 4 rows = 12 cells</td></tr>
+              <tr><td><code>=SUM(A1:A3, C1:C2, E1)</code></td><td>Several ranges, separated by commas</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <details class="hint">
+          <summary>Literacy 1: how are functions in Google Sheets applied?</summary>
+          <p>Type <code>=</code>, the function name, and the argument in brackets, for example <code>=AVERAGE(B2:B9)</code>, then press Enter. You can also use the menu <b>Insert &gt; Function</b>. More functions are in the Google Sheets function list.</p>
+        </details>
+        <details class="hint">
+          <summary>Literacy 2: what is the difference between a function and a formula?</summary>
+          <p>A formula is any calculation you write yourself, like <code>=A1+A2*2</code>. A function is a ready-made, named formula such as SUM or MAX. You use functions inside formulas: <code>=SUM(A1:A5)*2</code> is a formula with a function in it.</p>
+        </details>
+      </div>
+      <div class="stack">
+        <p class="eyebrow">Terminology · Терминология</p>
+        <div class="card terms">
+          <p><b>predefined</b> <span>· алдын ала анықталған · предопределенный</span></p>
+          <p><b>comma</b> <span>· үтір · запятая</span></p>
+          <p><b>to recognize</b> <span>· тану · узнавать</span></p>
+          <p><b>non-empty</b> <span>· бос емес · не пустой</span></p>
+          <p><b>record</b> <span>· жазу · запись</span></p>
+          <p><b>specific</b> <span>· нақтылы · конкретный</span></p>
+          <p><b>income</b> <span>· табыс, кіріс · доход</span></p>
+          <p><b>genre</b> <span>· жанр · жанр</span></p>
+          <p><b>expense</b> <span>· шығын · расход</span></p>
+          <p><b>release</b> <span>· шығарылым · выпуск</span></p>
+          <p><b>box office</b> <span>· кассалық табыс · кассовые сборы</span></p>
+          <p><b>several</b> <span>· бірнеше · несколько</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+
+<nav class="bar" aria-label="Slides">
+  <button class="nav-btn" id="prev" aria-label="Previous slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <div class="bar-mid">
+    <div class="bar-title"><span id="count">1 / 1</span><span id="stitle"></span></div>
+    <div class="progress"><span id="prog"></span></div>
+  </div>
+  <button class="theme-btn" type="button"></button>
+  <span class="speed-label">Speed</span>
+  <div class="speed" role="group" aria-label="Animation speed" id="speed">
+    <button type="button" data-speed="slow">Slow</button><button type="button" data-speed="normal">Normal</button><button type="button" data-speed="fast">Fast</button><button type="button" data-speed="instant">Instant</button>
+  </div>
+  <a class="home-link" href="../../#grade-8">All lessons</a>
+  <button class="nav-btn" id="next" aria-label="Next slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+</nav>
+
+<script>
+(() => {
+'use strict';
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SPEED_FACTOR = { slow:2, normal:1, fast:0.4, instant:0 };
+let speed = store.get('fx-speed') || (reduced ? 'instant' : 'normal');
+if (!(speed in SPEED_FACTOR)) speed = 'normal';
+const speedEl = document.getElementById('speed');
+function setSpeed(s){
+  speed = s; store.set('fx-speed', s);
+  speedEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.speed === s)));
+}
+speedEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSpeed(b.dataset.speed); });
+setSpeed(speed);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+/* ================= addresses ================= */
+const colName = c => { let s = ''; c++; while (c > 0) { const m = (c - 1) % 26; s = String.fromCharCode(65 + m) + s; c = Math.floor((c - 1) / 26); } return s; };
+const colIndex = s => { let n = 0; for (const ch of s.toUpperCase()) n = n * 26 + (ch.charCodeAt(0) - 64); return n - 1; };
+const addr = (r, c) => colName(c) + (r + 1);
+const parseAddr = a => { const m = /^\$?([A-Za-z]{1,3})\$?(\d+)$/.exec(a); return m ? { c:colIndex(m[1]), r:+m[2] - 1 } : null; };
+
+/* ================= formula engine ================= */
+const ERR = (err, msg) => ({ err, msg });
+const isErr = v => v !== null && typeof v === 'object' && !Array.isArray(v) && 'err' in v;
+const TOK = /\s*(?:(\d+(?:\.\d+)?|\.\d+)|("(?:[^"]|"")*")|(\$?[A-Za-z]{1,3}\$?\d+(?::\$?[A-Za-z]{1,3}\$?\d+)?)(?![\w(])|([A-Za-z_][\w.]*)|(#REF!)|(<>|<=|>=|[-+*/^&(),%=<>:]))/y;
+const PARSE_ERR = () => ERR('#ERROR!', 'Formula parse error. Check the operators and brackets.');
+
+function tokenize(s){
+  const out = []; let i = 0;
+  while (i < s.length) {
+    if (/^\s*$/.test(s.slice(i))) break;
+    TOK.lastIndex = i;
+    const m = TOK.exec(s);
+    if (!m) throw PARSE_ERR();
+    if (m[1] !== undefined) out.push({ t:'num', v:parseFloat(m[1]) });
+    else if (m[2] !== undefined) out.push({ t:'str', v:m[2].slice(1, -1).replace(/""/g, '"') });
+    else if (m[3] !== undefined) out.push({ t:'ref', v:m[3] });
+    else if (m[4] !== undefined) out.push({ t:'id', v:m[4] });
+    else if (m[5] !== undefined) out.push({ t:'referr' });
+    else out.push({ t:'op', v:m[6] });
+    i = TOK.lastIndex;
+  }
+  return out;
+}
+function parse(src){
+  const t = tokenize(src); let k = 0;
+  const op = v => t[k] && t[k].t === 'op' && t[k].v === v;
+  const bad = () => { throw PARSE_ERR(); };
+  const add = () => { let a = mul(); while (op('+') || op('-')) { const o = t[k++].v; a = { k:'bin', o, a, b:mul() }; } return a; };
+  const mul = () => { let a = pow(); while (op('*') || op('/')) { const o = t[k++].v; a = { k:'bin', o, a, b:pow() }; } return a; };
+  const pow = () => { let a = unary(); while (op('^')) { k++; a = { k:'bin', o:'^', a, b:unary() }; } return a; };
+  const unary = () => { if (op('-')) { k++; return { k:'neg', a:unary() }; } if (op('+')) { k++; return unary(); } return post(); };
+  const post = () => { let a = prim(); while (op('%')) { k++; a = { k:'pct', a }; } return a; };
+  function prim(){
+    const x = t[k]; if (!x) bad(); k++;
+    if (x.t === 'num') return { k:'num', v:x.v };
+    if (x.t === 'str') return { k:'str', v:x.v };
+    if (x.t === 'referr') return { k:'error', e:ERR('#REF!', 'This reference points outside the sheet.') };
+    if (x.t === 'ref') {
+      const [p, q] = x.v.split(':'); const A = parseAddr(p);
+      if (!q) return { k:'ref', r:A.r, c:A.c };
+      const B = parseAddr(q);
+      return { k:'range', r1:Math.min(A.r, B.r), c1:Math.min(A.c, B.c), r2:Math.max(A.r, B.r), c2:Math.max(A.c, B.c) };
+    }
+    if (x.t === 'id') {
+      if (op('(')) {
+        k++; const args = [];
+        if (!op(')')) { args.push(add()); while (op(',')) { k++; args.push(add()); } }
+        if (!op(')')) bad(); k++;
+        return { k:'call', n:x.v.toUpperCase(), args };
+      }
+      return { k:'name', n:x.v };
+    }
+    if (x.t === 'op' && x.v === '(') { const e = add(); if (!op(')')) bad(); k++; return e; }
+    bad();
+  }
+  const e = add(); if (k < t.length) bad(); return e;
+}
+
+/* rule for SUMIF / COUNTIF: "Snickers", 5, ">0", "<>rain", "S*" */
+function makeCrit(c){
+  if (Array.isArray(c)) c = c[0];
+  if (typeof c === 'number') return x => x === c || (typeof x === 'string' && x.trim() !== '' && Number(x) === c);
+  if (c === null || c === undefined || c === '') return x => x === null || x === '';
+  const m = /^(<=|>=|<>|<|>|=)?([\s\S]*)$/.exec(String(c));
+  const op = m[1] || '=', rhs = m[2];
+  const rn = rhs.trim() !== '' && !isNaN(Number(rhs)) ? Number(rhs) : null;
+  if (rn !== null) {
+    return x => {
+      const v = typeof x === 'number' ? x : null;
+      if (v === null) return op === '<>';
+      if (op === '=') return v === rn;
+      if (op === '<>') return v !== rn;
+      if (op === '<') return v < rn;
+      if (op === '>') return v > rn;
+      if (op === '<=') return v <= rn;
+      return v >= rn;
+    };
+  }
+  const pattern = rhs.toLowerCase().replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.');
+  const re = new RegExp('^' + pattern + '$');
+  return x => {
+    const t = x === null || x === undefined ? '' : String(x).trim().toLowerCase();
+    const hit = re.test(t);
+    if (op === '<>') return !hit;
+    if (op === '=') return hit;
+    return false;
+  };
+}
+
+class Model {
+  constructor(rows, cols, raw){ this.rows = rows; this.cols = cols; this.raw = Object.assign({}, raw || {}); this.cache = null; }
+  get(a){ return this.raw[a] || ''; }
+  set(a, v){ if (v === '' || v == null) delete this.raw[a]; else this.raw[a] = String(v); this.cache = null; }
+  load(raw){ this.raw = Object.assign({}, raw || {}); this.cache = null; }
+  inside(r, c){ return r >= 0 && c >= 0 && r < this.rows && c < this.cols; }
+  val(a){ if (!this.cache) { this.cache = {}; this.visiting = new Set(); } return this._val(a); }
+  _val(a){
+    if (a in this.cache) return this.cache[a];
+    const raw = this.get(a); const tr = raw.trim();
+    let v;
+    if (tr === '') v = null;
+    else if (tr[0] === '=') {
+      if (this.visiting.has(a)) return ERR('#REF!', 'Circular dependency: the formula uses its own cell.');
+      this.visiting.add(a);
+      try {
+        v = this.ev(parse(tr.slice(1)));
+        if (Array.isArray(v)) v = ERR('#VALUE!', 'A range like A1:A3 needs a function such as SUM.');
+        else if (v === null) v = 0;
+      } catch (e) { v = isErr(e) ? e : PARSE_ERR(); }
+      this.visiting.delete(a);
+    }
+    else if (/^-?(\d+\.?\d*|\.\d+)$/.test(tr)) v = parseFloat(tr);
+    else if (/^-?(\d+\.?\d*|\.\d+)%$/.test(tr)) v = parseFloat(tr) / 100;
+    else v = raw;
+    this.cache[a] = v; return v;
+  }
+  cell(r, c){
+    if (!this.inside(r, c)) throw ERR('#REF!', 'This reference points outside the sheet.');
+    const v = this._val(addr(r, c)); if (isErr(v)) throw v; return v;
+  }
+  num(v){
+    if (v === null || v === undefined || v === '') return 0;
+    if (typeof v === 'number') return v;
+    if (typeof v === 'boolean') return v ? 1 : 0;
+    if (Array.isArray(v)) throw ERR('#VALUE!', 'A range like A1:A3 needs a function such as SUM.');
+    const f = Number(v); if (v.trim() !== '' && !isNaN(f)) return f;
+    throw ERR('#VALUE!', `"${v}" is text, so it can't be used in math.`);
+  }
+  ev(n){
+    switch (n.k) {
+      case 'num': case 'str': return n.v;
+      case 'error': throw n.e;
+      case 'name': throw ERR('#NAME?', `Unknown name "${n.n}". Cell names look like A1, and text needs "quotes".`);
+      case 'ref': return this.cell(n.r, n.c);
+      case 'range': { const out = []; for (let r = n.r1; r <= n.r2; r++) for (let c = n.c1; c <= n.c2; c++) out.push(this.cell(r, c)); return out; }
+      case 'neg': return -this.num(this.ev(n.a));
+      case 'pct': return this.num(this.ev(n.a)) / 100;
+      case 'bin': {
+        const a = this.num(this.ev(n.a)), b = this.num(this.ev(n.b));
+        if (n.o === '+') return a + b;
+        if (n.o === '-') return a - b;
+        if (n.o === '*') return a * b;
+        if (n.o === '/') { if (b === 0) throw ERR('#DIV/0!', 'Division by zero. Check the cell you divide by.'); return a / b; }
+        const r = Math.pow(a, b); if (!isFinite(r) || isNaN(r)) throw ERR('#NUM!', 'The result is too big or not a real number.'); return r;
+      }
+      case 'call': return this.call(n);
+    }
+  }
+  call(n){
+    const F = n.n, args = n.args;
+    const nums = () => { const out = []; for (const a of args) { const v = this.ev(a); if (Array.isArray(v)) v.forEach(x => { if (typeof x === 'number') out.push(x); }); else out.push(this.num(v)); } return out; };
+    const one = i => { if (args.length <= i) throw ERR('#N/A', `${F} needs more values in the brackets.`); return this.num(this.ev(args[i])); };
+    switch (F) {
+      case 'SUM': return nums().reduce((s, x) => s + x, 0);
+      case 'AVERAGE': { const a = nums(); if (!a.length) throw ERR('#DIV/0!', 'AVERAGE has no numbers to use.'); return a.reduce((s, x) => s + x, 0) / a.length; }
+      case 'MIN': { const a = nums(); return a.length ? Math.min(...a) : 0; }
+      case 'MAX': { const a = nums(); return a.length ? Math.max(...a) : 0; }
+      case 'COUNT': { let c = 0; for (const a of args) { const v = this.ev(a); if (Array.isArray(v)) c += v.filter(x => typeof x === 'number').length; else if (typeof v === 'number') c++; } return c; }
+      case 'PRODUCT': return nums().reduce((p, x) => p * x, 1);
+      case 'ABS': return Math.abs(one(0));
+      case 'ROUND': { const x = one(0), d = args.length > 1 ? one(1) : 0, m = Math.pow(10, d); return Math.round(x * m) / m; }
+      case 'SQRT': { const x = one(0); if (x < 0) throw ERR('#NUM!', 'SQRT needs a number that is not negative.'); return Math.sqrt(x); }
+      case 'POWER': return Math.pow(one(0), one(1));
+      case 'COUNTA': { let c = 0; for (const a of args) { const v = this.ev(a); if (Array.isArray(v)) c += v.filter(x => x !== null && x !== '').length; else if (v !== null && v !== '') c++; } return c; }
+      case 'COUNTIF': case 'SUMIF': case 'AVERAGEIF': {
+        if (args.length < 2) throw ERR('#N/A', `${F} needs a range and a rule, like ${F}(A1:A5, ">0").`);
+        const rng = this.ev(args[0]);
+        if (!Array.isArray(rng)) throw ERR('#VALUE!', `The first part of ${F} must be a range, like A1:A5.`);
+        const test = makeCrit(this.ev(args[1]));
+        let vals = rng;
+        if (F !== 'COUNTIF' && args.length > 2) {
+          vals = this.ev(args[2]);
+          if (!Array.isArray(vals) || vals.length !== rng.length) throw ERR('#VALUE!', `The two ranges in ${F} must be the same size.`);
+        }
+        let c = 0, s = 0;
+        rng.forEach((x, i) => { if (test(x)) { const y = vals[i]; if (F === 'COUNTIF') c++; else if (typeof y === 'number') { s += y; c++; } } });
+        if (F === 'COUNTIF') return c;
+        if (F === 'SUMIF') return s;
+        if (!c) throw ERR('#DIV/0!', 'AVERAGEIF found no matching numbers.');
+        return s / c;
+      }
+      default: throw ERR('#NAME?', `Unknown function ${F}. Check the spelling.`);
+    }
+  }
+}
+function fmt(v){
+  if (v === null || v === undefined) return '';
+  if (isErr(v)) return v.err;
+  if (typeof v === 'boolean') return v ? 'TRUE' : 'FALSE';
+  if (typeof v === 'number') {
+    if (Number.isInteger(v) && Math.abs(v) < 1e21) return v.toLocaleString('en-US', { useGrouping:false, maximumFractionDigits:0 });
+    return String(parseFloat(v.toPrecision(10)));
+  }
+  return String(v);
+}
+
+/* references inside a formula: for copying and for colors */
+const REF_RE = /("(?:[^"]|"")*")|(\$?)([A-Za-z]{1,3})(\$?)(\d+)(?![\w(])/g;
+function shiftFormula(f, dr, dc){
+  if (!f.trim().startsWith('=')) return f;
+  return f.replace(REF_RE, (m, str, d1, col, d2, row, off, whole) => {
+    if (str) return str;
+    const prev = whole[off - 1];
+    if (prev && /[A-Za-z0-9_.]/.test(prev)) return m;
+    let c = colIndex(col), r = +row - 1;
+    if (!d1) c += dc;
+    if (!d2) r += dr;
+    if (c < 0 || r < 0) return '#REF!';
+    return d1 + colName(c) + d2 + (r + 1);
+  });
+}
+const normalize = f => f.replace(/("(?:[^"]|"")*")|[^"]+/g, (m, s) => s ? s : m.toUpperCase());
+const RANGE_RE = /("(?:[^"]|"")*")|(\$?[A-Za-z]{1,3}\$?\d+(?::\$?[A-Za-z]{1,3}\$?\d+)?)(?![\w(])/g;
+function refsIn(f){
+  const seen = new Map(); let m;
+  if (!f.trim().startsWith('=')) return seen;
+  RANGE_RE.lastIndex = 0;
+  while ((m = RANGE_RE.exec(f))) {
+    if (m[1]) continue;
+    const prev = f[m.index - 1];
+    if (prev && /[A-Za-z0-9_.$]/.test(prev)) continue;
+    const t = m[2].toUpperCase().replace(/\$/g, '');
+    if (seen.has(t)) continue;
+    const [p, q] = t.split(':'); const A = parseAddr(p), B = q ? parseAddr(q) : A;
+    seen.set(t, { color:`var(--r${seen.size % 6})`, r1:Math.min(A.r, B.r), c1:Math.min(A.c, B.c), r2:Math.max(A.r, B.r), c2:Math.max(A.c, B.c) });
+  }
+  return seen;
+}
+function colorFormula(f){
+  if (!f.trim().startsWith('=')) return esc(f);
+  const refs = refsIn(f);
+  let out = '', last = 0, m;
+  RANGE_RE.lastIndex = 0;
+  while ((m = RANGE_RE.exec(f))) {
+    if (m[1]) continue;
+    const prev = f[m.index - 1];
+    if (prev && /[A-Za-z0-9_.$]/.test(prev)) continue;
+    const info = refs.get(m[2].toUpperCase().replace(/\$/g, ''));
+    out += esc(f.slice(last, m.index)) + `<span style="color:${info.color};font-weight:600">${esc(m[2])}</span>`;
+    last = m.index + m[0].length;
+  }
+  return out + esc(f.slice(last));
+}
+
+/* ================= spreadsheet view ================= */
+class SheetView {
+  constructor(host, model, opts = {}){
+    this.host = host; this.m = model; this.o = opts;
+    this.sel = { r:0, c:0 }; this.anc = null; this.edit = null; this.cin = null; this.clip = null;
+    this.showF = false; this.hist = []; this.playId = 0; this.scripting = false; this.dragging = false;
+    this.build(); this.render();
+  }
+  build(){
+    const { rows, cols } = this.m, w = this.o.widths || [];
+    let total = 40, h = `<div class="sheet" tabindex="0" aria-label="Spreadsheet. Use arrow keys to move, type to edit.">
+      <div class="fbar"><span class="nb"></span><span class="fx" aria-hidden="true">fx</span><div class="fdisp" title="Click to edit"></div><input class="fin" hidden spellcheck="false" autocomplete="off" aria-label="Formula bar"></div>
+      <div class="gridwrap"><table class="grid"><colgroup><col style="width:40px">`;
+    for (let c = 0; c < cols; c++) { const cw = w[c] || 92; total += cw; h += `<col style="width:${cw}px">`; }
+    h += `</colgroup><thead><tr><th></th>`;
+    for (let c = 0; c < cols; c++) h += `<th data-col="${c}">${colName(c)}</th>`;
+    h += `</tr></thead><tbody>`;
+    for (let r = 0; r < rows; r++) { h += `<tr><th data-row="${r}">${r + 1}</th>`; for (let c = 0; c < cols; c++) h += `<td data-r="${r}" data-c="${c}"><span class="v"></span></td>`; h += `</tr>`; }
+    h += `</tbody></table></div>`;
+    if (this.o.tools !== false) h += `<div class="tools"><button type="button" data-act="copy" title="⌘ Cmd+C">Copy</button><button type="button" data-act="paste" title="⌘ Cmd+V">Paste</button><button type="button" data-act="undo" title="⌘ Cmd+Z">Undo</button><button type="button" data-act="formulas" aria-pressed="false">Show formulas</button></div>`;
+    h += `</div>`;
+    const tmp = document.createElement('div'); tmp.innerHTML = h;
+    this.root = tmp.firstElementChild; this.host.prepend(this.root);
+    this.root.querySelector('table').style.width = total + 'px';
+    this.nb = this.root.querySelector('.nb'); this.fdisp = this.root.querySelector('.fdisp'); this.fin = this.root.querySelector('.fin');
+    this.tds = [...this.root.querySelectorAll('td')]; this.colHeads = [...this.root.querySelectorAll('th[data-col]')]; this.rowHeads = [...this.root.querySelectorAll('th[data-row]')];
+    this.cells = []; for (const td of this.tds) { (this.cells[+td.dataset.r] ||= [])[+td.dataset.c] = td; }
+
+    const tbody = this.root.querySelector('tbody');
+    tbody.addEventListener('pointerdown', e => this.onDown(e));
+    tbody.addEventListener('pointerover', e => { if (!this.dragging) return; const td = e.target.closest('td'); if (td) { this.anc = { r:+td.dataset.r, c:+td.dataset.c }; this.render(); } });
+    document.addEventListener('pointerup', () => { this.dragging = false; });
+    tbody.addEventListener('dblclick', e => { const td = e.target.closest('td'); if (td && this.edit === null) this.beginEdit(this.raw(), 'cell'); });
+    this.root.addEventListener('keydown', e => this.onKey(e));
+    this.fdisp.addEventListener('click', () => { this.stop(); this.beginEdit(this.raw(), 'bar'); });
+    this.wireInput(this.fin);
+    this.root.querySelectorAll('.tools button').forEach(b => {
+      b.addEventListener('mousedown', e => e.preventDefault());
+      b.addEventListener('click', () => {
+        this.stop(); this.commit(null);
+        const a = b.dataset.act;
+        if (a === 'copy') this.copy();
+        else if (a === 'paste') this.paste();
+        else if (a === 'undo') this.undo();
+        else { this.setShowF(!this.showF); }
+        this.focus();
+      });
+    });
+  }
+  raw(){ return this.m.get(addr(this.sel.r, this.sel.c)); }
+  range(){
+    const a = this.sel, b = this.anc || this.sel;
+    return { r1:Math.min(a.r, b.r), c1:Math.min(a.c, b.c), r2:Math.max(a.r, b.r), c2:Math.max(a.c, b.c) };
+  }
+  focus(){ if (!this.scripting) this.root.focus({ preventScroll:true }); }
+  setShowF(on){ this.showF = on; const b = this.root.querySelector('[data-act="formulas"]'); if (b) b.setAttribute('aria-pressed', String(on)); this.render(); }
+  changed(){ if (this.onchange) this.onchange(); }
+  snap(){ this.hist.push(JSON.stringify(this.m.raw)); if (this.hist.length > 60) this.hist.shift(); }
+  undo(){ if (!this.hist.length) return; this.m.load(JSON.parse(this.hist.pop())); this.render(); this.changed(); }
+  select(a, b){ const p = typeof a === 'string' ? parseAddr(a) : a; this.sel = { r:p.r, c:p.c }; this.anc = b ? (typeof b === 'string' ? parseAddr(b) : b) : null; this.render(); if (this.onselect) this.onselect(); }
+  move(dr, dc, extend){
+    const clamp = (v, n) => Math.max(0, Math.min(n - 1, v));
+    if (extend) { const a = this.anc || { ...this.sel }; this.anc = { r:clamp(a.r + dr, this.m.rows), c:clamp(a.c + dc, this.m.cols) }; }
+    else { this.sel = { r:clamp(this.sel.r + dr, this.m.rows), c:clamp(this.sel.c + dc, this.m.cols) }; this.anc = null; }
+    this.render(); if (this.onselect) this.onselect();
+    const td = this.cells[(extend ? this.anc : this.sel).r][(extend ? this.anc : this.sel).c];
+    if (td && !this.scripting) td.scrollIntoView({ block:'nearest', inline:'nearest' });
+  }
+  canInsertRef(){
+    if (this.edit === null) return false;
+    const t = this.edit.trimEnd();
+    return t.startsWith('=') && /[=+\-*/^(,:&<>]$/.test(t);
+  }
+  onDown(e){
+    const td = e.target.closest('td'); if (!td) return;
+    if (e.button !== undefined && e.button !== 0) return;
+    this.stop();
+    const r = +td.dataset.r, c = +td.dataset.c;
+    if (this.canInsertRef()) {
+      e.preventDefault();
+      this.setEdit(this.edit + addr(r, c));
+      const inp = this.cin || this.fin; inp.focus({ preventScroll:true }); inp.setSelectionRange(inp.value.length, inp.value.length);
+      return;
+    }
+    const same = r === this.sel.r && c === this.sel.c && !this.anc;
+    if (this.edit !== null) this.commit(null);
+    e.preventDefault();
+    this.root.focus({ preventScroll:true });
+    if (same && e.pointerType === 'touch') { this.beginEdit(this.raw(), 'cell'); return; }
+    if (e.shiftKey) this.anc = { r, c };
+    else { this.sel = { r, c }; this.anc = null; this.dragging = true; }
+    this.render(); if (this.onselect) this.onselect();
+  }
+  onKey(e){
+    if (e.target !== this.root) return;
+    this.stop();
+    const k = e.key, mod = e.ctrlKey || e.metaKey;
+    if (mod && (k === 'c' || k === 'C')) { e.preventDefault(); this.copy(); return; }
+    if (mod && (k === 'v' || k === 'V')) { e.preventDefault(); this.paste(); return; }
+    if (mod && (k === 'z' || k === 'Z')) { e.preventDefault(); this.undo(); return; }
+    if (mod && k === '`') { e.preventDefault(); this.setShowF(!this.showF); return; }
+    if (mod || e.altKey) return;
+    const arrows = { ArrowUp:[-1,0], ArrowDown:[1,0], ArrowLeft:[0,-1], ArrowRight:[0,1] };
+    if (arrows[k]) { e.preventDefault(); this.move(...arrows[k], e.shiftKey); return; }
+    if (k === 'Tab') { e.preventDefault(); this.move(0, e.shiftKey ? -1 : 1); return; }
+    if (k === 'Enter' || k === 'F2') { e.preventDefault(); this.beginEdit(this.raw(), 'cell'); return; }
+    if (k === 'Escape') { this.clip = null; this.render(); return; }
+    if (k === 'Delete' || k === 'Backspace') {
+      e.preventDefault(); const R = this.range(); this.snap();
+      for (let r = R.r1; r <= R.r2; r++) for (let c = R.c1; c <= R.c2; c++) this.m.set(addr(r, c), '');
+      this.render(); this.changed(); return;
+    }
+    if (k.length === 1) { e.preventDefault(); this.beginEdit(k, 'cell'); }
+  }
+  wireInput(inp){
+    inp.addEventListener('input', () => {
+      this.edit = inp.value;
+      if (inp === this.fin) { if (this.cin) this.cin.value = inp.value; } else this.fin.value = inp.value;
+      this.sizeInput(); this.render();
+    });
+    inp.addEventListener('keydown', e => {
+      e.stopPropagation();
+      if (e.key === 'Enter') { e.preventDefault(); this.commit('down'); }
+      else if (e.key === 'Tab') { e.preventDefault(); this.commit('right'); }
+      else if (e.key === 'Escape') { e.preventDefault(); this.cancel(); }
+    });
+    inp.addEventListener('blur', () => {
+      setTimeout(() => {
+        if (this.edit !== null && !this.scripting && document.activeElement !== this.cin && document.activeElement !== this.fin) this.commit(null, true);
+      }, 0);
+    });
+  }
+  beginEdit(text, via, quiet){
+    this.removeInput();
+    this.edit = text; this.fin.value = text;
+    if (via === 'cell') {
+      const td = this.cells[this.sel.r][this.sel.c];
+      const inp = document.createElement('input');
+      inp.className = 'cellin'; inp.value = text; inp.spellcheck = false; inp.autocomplete = 'off';
+      inp.setAttribute('autocapitalize', 'off'); inp.setAttribute('aria-label', 'Edit cell ' + addr(this.sel.r, this.sel.c));
+      td.appendChild(inp); this.cin = inp; this.wireInput(inp); this.sizeInput();
+      if (!quiet) { inp.focus({ preventScroll:true }); inp.setSelectionRange(text.length, text.length); }
+    } else if (!quiet) { this.render(); this.fin.focus({ preventScroll:true }); this.fin.setSelectionRange(text.length, text.length); }
+    this.render();
+  }
+  setEdit(v){ this.edit = v; if (this.cin) this.cin.value = v; this.fin.value = v; this.sizeInput(); this.render(); }
+  sizeInput(){ if (this.cin) this.cin.style.width = `max(calc(100% + 2px), ${this.cin.value.length + 3}ch)`; }
+  removeInput(){ if (this.cin) { const c = this.cin; this.cin = null; c.remove(); } }
+  commit(dir, fromBlur){
+    if (this.edit === null) return;
+    let v = this.edit;
+    if (v.trim().startsWith('=')) v = normalize(v.trim());
+    const a = addr(this.sel.r, this.sel.c);
+    if (this.m.get(a) !== v) { this.snap(); this.m.set(a, v); this.changed(); }
+    this.removeInput(); this.edit = null;
+    if (dir === 'down') this.move(1, 0); else if (dir === 'right') this.move(0, 1);
+    this.render();
+    if (!fromBlur) this.focus();
+  }
+  cancel(){ this.removeInput(); this.edit = null; this.render(); this.focus(); }
+  copy(){
+    const R = this.range(), raws = [];
+    for (let r = R.r1; r <= R.r2; r++) { const row = []; for (let c = R.c1; c <= R.c2; c++) row.push(this.m.get(addr(r, c))); raws.push(row); }
+    this.clip = { ...R, raws }; this.render();
+  }
+  paste(){
+    if (!this.clip) return;
+    const C = this.clip, T = this.range(), h = C.r2 - C.r1 + 1, w = C.c2 - C.c1 + 1;
+    const multi = T.r2 > T.r1 || T.c2 > T.c1;
+    this.snap(); const touched = [];
+    if (multi && (h > 1 || w > 1) === false || multi && ((T.r2 - T.r1 + 1) % h === 0 && (T.c2 - T.c1 + 1) % w === 0)) {
+      for (let r = T.r1; r <= T.r2; r++) for (let c = T.c1; c <= T.c2; c++) {
+        const i = (r - T.r1) % h, j = (c - T.c1) % w;
+        this.m.set(addr(r, c), shiftFormula(C.raws[i][j], r - (C.r1 + i), c - (C.c1 + j))); touched.push([r, c]);
+      }
+    } else {
+      for (let i = 0; i < h; i++) for (let j = 0; j < w; j++) {
+        const r = T.r1 + i, c = T.c1 + j; if (!this.m.inside(r, c)) continue;
+        this.m.set(addr(r, c), shiftFormula(C.raws[i][j], r - (C.r1 + i), c - (C.c1 + j))); touched.push([r, c]);
+      }
+      if (h > 1 || w > 1) { this.sel = { r:T.r1, c:T.c1 }; this.anc = { r:Math.min(this.m.rows - 1, T.r1 + h - 1), c:Math.min(this.m.cols - 1, T.c1 + w - 1) }; }
+    }
+    this.render(); this.changed();
+    touched.forEach(([r, c]) => { const td = this.cells[r][c]; td.classList.remove('pasted'); void td.offsetWidth; td.classList.add('pasted'); });
+  }
+  flash(cells){ cells.forEach(a => { const p = parseAddr(a); const td = this.cells[p.r][p.c]; td.classList.remove('good'); void td.offsetWidth; td.classList.add('good'); }); }
+  render(){
+    const R = this.range(), multi = R.r2 > R.r1 || R.c2 > R.c1;
+    const active = this.edit !== null ? this.edit : this.raw();
+    const refs = refsIn(active);
+    const refAt = (r, c) => { for (const x of refs.values()) if (r >= x.r1 && r <= x.r2 && c >= x.c1 && c <= x.c2) return x.color; return null; };
+    const C = this.clip;
+    for (const td of this.tds) {
+      const r = +td.dataset.r, c = +td.dataset.c, a = addr(r, c), raw = this.m.get(a), v = this.m.val(a);
+      const showRaw = this.showF && raw.trim().startsWith('=');
+      td.firstElementChild.textContent = showRaw ? raw : fmt(v);
+      td.className = '';
+      if (showRaw) td.classList.add('fml');
+      else if (isErr(v)) td.classList.add('err');
+      else if (typeof v === 'number') td.classList.add('num');
+      if (r === this.sel.r && c === this.sel.c) td.classList.add('sel');
+      if (multi && r >= R.r1 && r <= R.r2 && c >= R.c1 && c <= R.c2) td.classList.add('inrange');
+      if (C && r >= C.r1 && r <= C.r2 && c >= C.c1 && c <= C.c2) td.classList.add('clip');
+      const rc = refAt(r, c);
+      if (rc) { td.classList.add('ref'); td.style.setProperty('--rc', rc); } else td.style.removeProperty('--rc');
+      td.title = isErr(v) ? `${v.err}: ${v.msg}` : '';
+    }
+    this.colHeads.forEach((th, c) => th.classList.toggle('hsel', c >= R.c1 && c <= R.c2));
+    this.rowHeads.forEach((th, r) => th.classList.toggle('hsel', r >= R.r1 && r <= R.r2));
+    this.nb.textContent = multi ? `${addr(R.r1, R.c1)}:${addr(R.r2, R.c2)}` : addr(this.sel.r, this.sel.c);
+    const editingBar = this.edit !== null && document.activeElement === this.fin;
+    if (this.edit === null) { this.fdisp.hidden = false; this.fin.hidden = true; this.fdisp.innerHTML = colorFormula(this.raw()); }
+    else if (this.cin && !editingBar) { this.fdisp.hidden = false; this.fin.hidden = true; this.fdisp.innerHTML = colorFormula(this.edit); }
+    else { this.fdisp.hidden = true; this.fin.hidden = false; }
+  }
+  stop(){ if (this.scripting) { this.playId++; this.scripting = false; if (this.edit !== null) { this.removeInput(); this.edit = null; this.render(); } } }
+  async play(steps, ctx = {}){
+    const id = ++this.playId; this.scripting = true;
+    const alive = () => id === this.playId;
+    const fast = () => ctx.instant || SPEED_FACTOR[speed] === 0;
+    const wait = ms => new Promise(r => setTimeout(r, fast() ? 0 : ms * SPEED_FACTOR[speed]));
+    const typeOut = async text => {
+      for (let i = 0; i < text.length; i++) {
+        if (!alive()) return false;
+        if (fast()) { this.setEdit(this.edit + text.slice(i)); break; }
+        this.setEdit(this.edit + text[i]); await wait(95);
+      }
+      return alive();
+    };
+    for (const s of steps) {
+      if (!alive()) return;
+      const [k, a, b] = s;
+      if (k === 'sel') { this.select(a, b); await wait(420); }
+      else if (k === 'type') { this.beginEdit('', 'cell', true); if (!await typeOut(a)) return; await wait(300); }
+      else if (k === 'more') { if (!await typeOut(a)) return; await wait(300); }
+      else if (k === 'enter') { this.commit(null); await wait(500); }
+      else if (k === 'set') { for (const [ad, v] of Object.entries(a)) this.m.set(ad, v); this.render(); }
+      else if (k === 'copy') { this.copy(); await wait(650); }
+      else if (k === 'paste') { this.paste(); await wait(800); }
+      else if (k === 'say') { if (ctx.say) ctx.say.innerHTML = a; }
+      else if (k === 'step') { if (ctx.steps) ctx.steps.forEach((li, i) => li.classList.toggle('now', i === a)); }
+      else if (k === 'wait') { await wait(a); }
+      else if (k === 'formulas') { this.setShowF(a); }
+      else if (k === 'clip') { this.clip = null; this.render(); }
+    }
+    if (alive()) this.scripting = false;
+  }
+}
+
+/* ================= demos ================= */
+const WALLET_ROWS = [
+  ['Pocket money', 1000, '10.12.2016', 'Money from granny'],
+  ['Snickers', -200, '12.12.2016', 'chocolate'],
+  ['Pepsi', -150, '12.12.2016', 'drink'],
+  ['Bus ticket', -80, '12.12.2016', ''],
+  ['Crisps', -220, '15.12.2016', ''],
+  ['Bus ticket', -80, '15.12.2016', 'Going home'],
+  ['Pocket money', 1000, '16.12.2016', 'Money from parents'],
+  ['Part time job', 3000, '17.12.2016', 'Clean entrance'],
+  ['Snickers', -250, '18.12.2016', 'chocolate'],
+  ['Pepsi', -200, '18.12.2016', 'drink'],
+  ['Headphones', -3000, '18.12.2016', '']
+];
+const WALLET = (() => {
+  const o = { B1:'MY WALLET', G1:'My account', A2:'No', B2:'Income / Expense', C2:'Amount', D2:'Date', E2:'Notes', G2:'Name of option', H2:'Amount',
+    G3:'Money available', G4:'Count income / expense', G5:'Average income / expense', G6:'Max income', G7:'Max expense', G8:'Snickers', H8:'Total', H9:'How many times' };
+  WALLET_ROWS.forEach((w, i) => { const r = i + 3; o['A' + r] = String(i + 1); o['B' + r] = w[0]; o['C' + r] = String(w[1]); o['D' + r] = w[2]; if (w[3]) o['E' + r] = w[3]; });
+  return o;
+})();
+const WALLET_W = [34, 108, 72, 96, 100, 12, 150, 88, 60];
+
+const DEMOS = {
+  hero: {
+    rows:9, cols:2, widths:[150,110],
+    init:{ A1:'Subject', B1:'Mark', A2:'Math', B2:'5', A3:'Physics', B3:'4', A4:'Kazakh language', B4:'5', A5:'English', B5:'5', A6:'History', B6:'4', A7:'Informatics', B7:'5', A8:'Average' },
+    script:[
+      ['say','Your marks for the first term.'], ['sel','B2','B7'], ['wait',1000],
+      ['sel','B8'], ['say','One function finds the average:'], ['type','=AVERAGE(B2:B7)'], ['enter'], ['sel','B8'],
+      ['say','<code>=AVERAGE(B2:B7)</code> instead of <code>=(B2+B3+B4+B5+B6+B7)/6</code>.']
+    ]
+  },
+  machine: {
+    rows:4, cols:2, widths:[100,150], init:{ A1:'7', A2:'3', B1:'← input', B2:'← input', B3:'← output' },
+    script:[['sel','A1','A2'], ['wait',700], ['sel','A3'], ['type','=SUM(A1:A2)'], ['enter'], ['sel','A3'], ['say','The cell A3 contains the SUM function. It adds the range A1:A2.']]
+  },
+  fvf: {
+    rows:10, cols:2, widths:[110,190],
+    init:{ A1:'12', A2:'7', A3:'9', A4:'15', A5:'4', A6:'11', A7:'8', A8:'6', B9:'← formula', B10:'← function' },
+    script:[
+      ['sel','A9'], ['say','A formula: every cell by hand.'], ['type','=A1+A2+A3+A4+A5+A6+A7+A8'], ['enter'], ['wait',600],
+      ['sel','A10'], ['say','A function: one short range.'], ['type','=SUM(A1:A8)'], ['enter'], ['sel','A10'],
+      ['say','Same answer, 72. The function stays short even for 100 cells.']
+    ]
+  },
+  range: {
+    rows:6, cols:5, widths:[70,70,70,70,70],
+    init:{ A1:'3', A2:'5', A3:'2', A4:'8', A5:'1', B1:'4', B2:'6', B3:'9', B4:'2', B5:'7', C1:'5', C2:'1', C3:'3', C4:'6', C5:'2', D1:'8', D2:'2', D3:'4', D4:'1', D5:'9', E1:'2', E2:'7', E3:'5', E4:'3', E5:'6' },
+    script:[
+      ['say','We selected 12 cells from A1 to C4. Google Sheets calls it <code>A1:C4</code>.'], ['sel','A1','C4'], ['wait',2200],
+      ['sel','A6'], ['say','Several ranges, separated by commas:'], ['type','=SUM(A1:A3, C1:C2, E1)'], ['enter'], ['sel','A6'],
+      ['say','<code>=SUM(A1:A3, C1:C2, E1)</code> = 10 + 6 + 2 = <b>18</b>']
+    ]
+  },
+  five: {
+    rows:9, cols:2, widths:[100,180], init:{ A1:'Mark', A2:'5', A3:'4', A4:'5', A5:'absent', A6:'3', A7:'5', B9:'← result' },
+    script:null
+  },
+  wallet: { rows:13, cols:9, widths:WALLET_W, init:WALLET, script:[
+    ['step',0], ['sel','H3'], ['type','=SUM(C3:C13)'], ['enter'],
+    ['step',1], ['sel','H4'], ['type','=COUNT(C3:C13)'], ['enter'],
+    ['step',2], ['sel','H5'], ['type','=AVERAGE(C3:C13)'], ['enter'],
+    ['step',3], ['sel','H6'], ['type','=MAX(C3:C13)'], ['enter'],
+    ['step',4], ['sel','H7'], ['type','=MIN(C3:C13)'], ['enter'],
+    ['step',5], ['sel','I8'], ['type','=SUMIF(B3:B13, G8, C3:C13)'], ['enter'],
+    ['step',6], ['sel','I9'], ['type','=COUNTIF(B3:B13, G8)'], ['enter'],
+    ['step',-1], ['sel','G8'], ['say','Try it: type <b>Pepsi</b> or <b>Bus ticket</b> into G8 and watch I8 and I9 change.']
+  ]},
+  ifs: {
+    rows:8, cols:2, widths:[120,180],
+    init:{ A1:'Item', B1:'Amount', A2:'Snickers', B2:'200', A3:'Pepsi', B3:'150', A4:'Snickers', B4:'250', A5:'Crisps', B5:'220', A6:'Pepsi', B6:'200', A7:'Snickers', B7:'180', A8:'Result' },
+    script:null
+  }
+};
+const FUNCS = [
+  { name:'SUM', desc:'Finds the sum of cells', f:'=SUM(A2:A7)' },
+  { name:'AVERAGE', desc:'Finds the average of cells', f:'=AVERAGE(A2:A7)' },
+  { name:'COUNT', desc:'Counts cells with numbers', f:'=COUNT(A2:A7)' },
+  { name:'COUNTA', desc:'Counts non-empty cells', f:'=COUNTA(A2:A7)' },
+  { name:'MAX', desc:'Returns the highest number', f:'=MAX(A2:A7)' },
+  { name:'MIN', desc:'Returns the lowest number', f:'=MIN(A2:A7)' }
+];
+const IFS = [
+  { name:'COUNTIF', desc:'How many times did I buy Snickers?', f:'=COUNTIF(A2:A7, "Snickers")' },
+  { name:'SUMIF', desc:'How much did Snickers cost in total?', f:'=SUMIF(A2:A7, "Snickers", B2:B7)' },
+  { name:'SUMIF', desc:'How much did Pepsi cost in total?', f:'=SUMIF(A2:A7, "Pepsi", B2:B7)' },
+  { name:'COUNTIF', desc:'How many purchases cost more than 200?', f:'=COUNTIF(B2:B7, ">200")' },
+  { name:'SUMIF', desc:'Sum of purchases of 200 or more', f:'=SUMIF(B2:B7, ">=200")' },
+  { name:'AVERAGEIF', desc:'Average price of one Snickers', f:'=AVERAGEIF(A2:A7, "Snickers", B2:B7)' }
+];
+
+/* ================= tasks ================= */
+const range2 = (c1, r1, c2, r2) => { const o = []; for (let r = r1; r <= r2; r++) for (let c = c1; c <= c2; c++) o.push(addr(r, c)); return o; };
+const setCol = (col, r1, vals) => Object.fromEntries(vals.map((v, i) => [col + (r1 + i), String(v)]));
+const WALLET2 = Object.assign({}, setCol('C', 3, [500, -200, -150, -80, -220, -80, 1000, 900, -250, -200, -100]), { G8:'Pepsi' });
+const MOVIES = [
+  ['Avatar', 'Sci-fi', 162, 'USA', '18.12.2009', 2923, 7.9, 8.0],
+  ['Titanic', 'Drama', 194, 'USA', '19.12.1997', 2264, 7.9, 8.4],
+  ['Spirited Away', 'Anime', 125, 'Japan', '20.07.2001', 396, 8.6, 8.5],
+  ['Coco', 'Cartoon', 105, 'USA', '22.11.2017', 814, 8.4, 8.7],
+  ['Parasite', 'Thriller', 132, 'South Korea', '30.05.2019', 262, 8.5, 7.9]
+];
+const TASKS = [
+{
+  id:'marks', title:'My term marks', uses:['AVERAGE','MAX','MIN','COUNT'],
+  lead:'Answer the question from the start of the lesson: what is the average of your marks for the first term?',
+  steps:['B10: the average mark.','B11: the highest mark.','B12: the lowest mark.','B13: how many marks there are.','Then change the marks to your own. All answers must update.'],
+  hint:'All four use the same range: <code>B2:B9</code>. For example <code>=AVERAGE(B2:B9)</code>.',
+  rows:13, cols:2, widths:[170,100],
+  init:{ A1:'Subject', B1:'Mark', A2:'Math', B2:'5', A3:'Physics', B3:'4', A4:'Chemistry', B4:'3', A5:'Biology', B5:'5', A6:'Kazakh language', B6:'4', A7:'Russian language', B7:'5', A8:'English', B8:'5', A9:'Informatics', B9:'5', A10:'Average', A11:'Highest mark', A12:'Lowest mark', A13:'Number of marks' },
+  tests:[
+    { set:setCol('B', 2, [5,4,3,5,4,5,5,5]), expect:{ B10:4.5, B11:5, B12:3, B13:8 } },
+    { set:setCol('B', 2, [2,3,4,5,3,4,2,5]), expect:{ B10:3.5, B11:5, B12:2, B13:8 } }
+  ],
+  checks:[
+    { label:'B10 uses AVERAGE', cells:['B10'], contains:'AVERAGE(', msg:'{a} should use the AVERAGE function.' },
+    { label:'B11 uses MAX', cells:['B11'], contains:'MAX(', msg:'{a} should use the MAX function.' },
+    { label:'B12 uses MIN', cells:['B12'], contains:'MIN(', msg:'{a} should use the MIN function.' },
+    { label:'B13 uses COUNT', cells:['B13'], contains:'COUNT(', msg:'{a} should use the COUNT function.' }
+  ]
+},
+{
+  id:'wallet', title:'MY WALLET', uses:['SUM','COUNT','AVERAGE','MAX','MIN','SUMIF','COUNTIF'], wide:true,
+  lead:'Fill the "My account" table with functions, like in the book.',
+  steps:['H3: money available.','H4: how many incomes and expenses.','H5: the average.','H6: the highest income. H7: the highest expense.','I8: total for the item in G8. I9: how many times you paid for it.'],
+  hint:'All amounts are in <code>C3:C13</code>. For I8 and I9 use <code>G8</code> as the rule, so they still work when G8 changes: <code>=SUMIF(B3:B13, G8, C3:C13)</code>.',
+  rows:13, cols:9, widths:WALLET_W, init:WALLET,
+  tests:[
+    { set:{}, expect:{ H3:820, H4:11, H5:820 / 11, H6:3000, H7:-3000, I8:-450, I9:2 } },
+    { set:WALLET2, expect:{ H3:1120, H4:11, H5:1120 / 11, H6:1000, H7:-250, I8:-350, I9:2 } }
+  ],
+  checks:[
+    { label:'H3 money available (SUM)', cells:['H3'], contains:'SUM(', msg:'{a} should use SUM.' },
+    { label:'H4 count (COUNT)', cells:['H4'], contains:'COUNT(', msg:'{a} should use COUNT.' },
+    { label:'H5 average (AVERAGE)', cells:['H5'], contains:'AVERAGE(', msg:'{a} should use AVERAGE.' },
+    { label:'H6 max income (MAX)', cells:['H6'], contains:'MAX(', msg:'{a} should use MAX.' },
+    { label:'H7 max expense (MIN)', cells:['H7'], contains:'MIN(', msg:'{a} should use MIN. The biggest expense is the smallest number.' },
+    { label:'I8 total for G8 (SUMIF)', cells:['I8'], contains:'SUMIF(', msg:'{a} should use SUMIF.' },
+    { label:'I9 how many times (COUNTIF)', cells:['I9'], contains:'COUNTIF(', msg:'{a} should use COUNTIF.' }
+  ]
+},
+{
+  id:'movies', title:'Everyone loves movies', uses:['MIN','MAX','AVERAGE','COUNTIF','SUM'], wide:true,
+  lead:'Work in pairs. The table has 5 sample movies with approximate data. Replace them with your 5 favourite movies, and check the data on imdb.com and kinopoisk.ru.',
+  steps:['B8: the shortest movie (minutes).','B9: the most successful movie, the biggest box office.','I2 to I6: the average of the two ratings. Write I2 and copy it down.','B10: count the movies from the USA.','B11: the total time to watch all movies.'],
+  hint:'I2: <code>=AVERAGE(G2, H2)</code>. B10: <code>=COUNTIF(D2:D6, "USA")</code>. Durations are in <code>C2:C6</code>, box office in <code>F2:F6</code>.',
+  rows:11, cols:9, widths:[120,80,80,100,96,130,64,90,80],
+  init:(() => {
+    const o = { A1:'Name', B1:'Genre', C1:'Minutes', D1:'Country', E1:'Release', F1:'Box office ($ mln)', G1:'IMDb', H1:'Kinopoisk', I1:'Average',
+      A8:'Shortest (min)', A9:'Biggest box office', A10:'USA movies', A11:'Total time (min)' };
+    MOVIES.forEach((m, i) => { 'ABCDEFGH'.split('').forEach((col, j) => { o[col + (i + 2)] = String(m[j]); }); });
+    return o;
+  })(),
+  tests:[
+    { set:{}, expect:{ B8:105, B9:2923, B10:3, B11:718, I2:7.95, I3:8.15, I4:8.55, I5:8.55, I6:8.2 } },
+    { set:Object.assign(setCol('C', 2, [90,100,110,120,130]), setCol('F', 2, [10,20,30,40,50]), setCol('D', 2, ['USA','UK','USA','USA','USA']), setCol('G', 2, [6,7,8,9,10]), setCol('H', 2, [8,7,6,5,4])),
+      expect:{ B8:90, B9:50, B10:4, B11:550, I2:7, I3:7, I4:7, I5:7, I6:7 } }
+  ],
+  checks:[
+    { label:'B8 shortest movie (MIN)', cells:['B8'], contains:'MIN(', msg:'{a} should use MIN.' },
+    { label:'B9 most successful (MAX)', cells:['B9'], contains:'MAX(', msg:'{a} should use MAX.' },
+    { label:'I2:I6 average rating', cells:['I2','I3','I4','I5','I6'], contains:'AVERAGE(', msg:'{a} should use AVERAGE.' },
+    { label:'B10 USA movies (COUNTIF)', cells:['B10'], contains:'COUNTIF(', msg:'{a} should use COUNTIF.' },
+    { label:'B11 total time (SUM)', cells:['B11'], contains:'SUM(', msg:'{a} should use SUM.' }
+  ]
+},
+{
+  id:'weather', title:'Weather in Aktau', uses:['AVERAGE','MAX','MIN','COUNTIF'], wide:true,
+  lead:'Here is the weather for 10 days in October. Use functions to describe it.',
+  steps:['F2: the average temperature.','F3: the hottest day. F4: the coldest day.','F5: how many days were warmer than 15 °C.','F6: how many days had rain.'],
+  hint:'F5: <code>=COUNTIF(B2:B11, "&gt;15")</code>. F6 looks at the weather words in column C: <code>=COUNTIF(C2:C11, "rain")</code>.',
+  rows:11, cols:6, widths:[70,90,90,16,220,80],
+  init:Object.assign({ A1:'Day', B1:'Temp °C', C1:'Weather', E1:'Question', F1:'Answer', E2:'Average temperature', E3:'Hottest day', E4:'Coldest day', E5:'Days warmer than 15 °C', E6:'Rainy days' },
+    setCol('A', 2, ['1 Oct','2 Oct','3 Oct','4 Oct','5 Oct','6 Oct','7 Oct','8 Oct','9 Oct','10 Oct']),
+    setCol('B', 2, [18,21,16,14,19,23,12,15,17,20]),
+    setCol('C', 2, ['sun','sun','cloud','rain','sun','sun','rain','cloud','rain','sun'])),
+  tests:[
+    { set:{}, expect:{ F2:17.5, F3:23, F4:12, F5:7, F6:3 } },
+    { set:Object.assign(setCol('B', 2, [10,11,12,13,14,15,16,17,18,19]), setCol('C', 2, ['sun','rain','rain','rain','rain','rain','rain','rain','rain','rain'])), expect:{ F2:14.5, F3:19, F4:10, F5:4, F6:9 } }
+  ],
+  checks:[
+    { label:'F2 average temperature', cells:['F2'], contains:'AVERAGE(', msg:'{a} should use AVERAGE.' },
+    { label:'F3 hottest, F4 coldest', cells:['F3','F4'] },
+    { label:'F5 warm days (COUNTIF)', cells:['F5'], contains:'COUNTIF(', msg:'{a} should use COUNTIF with the rule ">15".' },
+    { label:'F6 rainy days (COUNTIF)', cells:['F6'], contains:'COUNTIF(', msg:'{a} should use COUNTIF with the rule "rain".' }
+  ]
+},
+{
+  id:'shops', title:'Two shops: several ranges', uses:['SUM','MAX','commas'], wide:true,
+  lead:'Two school shops sell snacks. Add up only the right columns by using several ranges separated by commas.',
+  steps:['B8: total sales of both shops plus the online bonus in F2.','B9: total customers of both shops.','B10: the biggest sale in one day in either shop.'],
+  hint:'Sales are in <code>B2:B6</code> and <code>D2:D6</code>. <code>=SUM(B2:B6, D2:D6, F2)</code>. A range like <code>B2:F6</code> would also add the customers, which is wrong.',
+  rows:10, cols:6, widths:[110,110,130,110,130,110],
+  init:Object.assign({ A1:'Day', B1:'Shop 1 sales', C1:'Shop 1 customers', D1:'Shop 2 sales', E1:'Shop 2 customers', F1:'Online bonus', F2:'500', A8:'Total sales', A9:'Total customers', A10:'Biggest sale' },
+    setCol('A', 2, ['Monday','Tuesday','Wednesday','Thursday','Friday']),
+    setCol('B', 2, [1200,950,1400,1100,1600]), setCol('C', 2, [30,25,34,28,40]),
+    setCol('D', 2, [800,1300,900,1250,1000]), setCol('E', 2, [20,31,22,29,24])),
+  tests:[
+    { set:{}, expect:{ B8:12000, B9:283, B10:1600 } },
+    { set:Object.assign(setCol('B', 2, [100,100,100,100,100]), setCol('D', 2, [200,200,200,200,200]), setCol('C', 2, [1,1,1,1,1]), setCol('E', 2, [2,2,2,2,2]), { F2:'50' }), expect:{ B8:1550, B9:15, B10:200 } }
+  ],
+  checks:[
+    { label:'B8 total sales with commas', cells:['B8'], contains:'SUM(', msg:'{a} should use SUM with several ranges.' },
+    { label:'B9 total customers', cells:['B9'], contains:'SUM(', msg:'{a} should use SUM with several ranges.' },
+    { label:'B10 biggest sale (MAX)', cells:['B10'], contains:'MAX(', msg:'{a} should use MAX with two ranges.' }
+  ]
+},
+{
+  id:'incexp', title:'Incomes vs expenses (bonus)', uses:['SUMIF','COUNTIF','AVERAGEIF'],
+  lead:'Use rules with comparisons. Positive amounts are incomes, negative amounts are expenses.',
+  steps:['E2: total income. E3: total expenses.','E4: how many expenses there were.','E5: the average expense.','Check: E2 + E3 should equal the money available, 820.'],
+  hint:'<code>=SUMIF(B2:B12, "&gt;0")</code> adds only the positive amounts. For expenses use <code>"&lt;0"</code>. AVERAGEIF works like SUMIF.',
+  rows:12, cols:5, widths:[130,90,16,190,90],
+  init:Object.assign({ A1:'Item', B1:'Amount', D2:'Total income', D3:'Total expenses', D4:'Number of expenses', D5:'Average expense' },
+    Object.fromEntries(WALLET_ROWS.flatMap((w, i) => [['A' + (i + 2), w[0]], ['B' + (i + 2), String(w[1])]]))),
+  tests:[
+    { set:{}, expect:{ E2:5000, E3:-4180, E4:8, E5:-522.5 } },
+    { set:setCol('B', 2, [100,-10,-20,300,-30,50,-40,-50,200,-60,-70]), expect:{ E2:650, E3:-280, E4:7, E5:-40 } }
+  ],
+  checks:[
+    { label:'E2 total income (SUMIF)', cells:['E2'], contains:'SUMIF(', msg:'{a} should use SUMIF with the rule ">0".' },
+    { label:'E3 total expenses (SUMIF)', cells:['E3'], contains:'SUMIF(', msg:'{a} should use SUMIF with the rule "<0".' },
+    { label:'E4 number of expenses (COUNTIF)', cells:['E4'], contains:'COUNTIF(', msg:'{a} should use COUNTIF.' },
+    { label:'E5 average expense (AVERAGEIF)', cells:['E5'], contains:'AVERAGEIF(', msg:'{a} should use AVERAGEIF.' }
+  ]
+}
+];
+
+function runChecks(task, model){
+  return task.checks.map(ch => {
+    let ok = true, msg = '';
+    for (const a of ch.cells) {
+      const raw = model.get(a).trim();
+      if (!raw.startsWith('=')) { ok = false; msg = raw ? `${a} has a typed value. Write a function that starts with =.` : `${a} is empty. Write a function there.`; break; }
+    }
+    if (ok && ch.contains) {
+      for (const a of ch.cells) if (!model.get(a).toUpperCase().replace(/\s/g, '').includes(ch.contains)) { ok = false; msg = ch.msg.replace('{a}', a); break; }
+    }
+    if (ok) {
+      // tests run on the original data (students may have changed it), plus each test's changes
+      const checked = new Set(task.checks.flatMap(c => c.cells));
+      const base = Object.assign({}, model.raw);
+      for (const [k, v] of Object.entries(task.init)) if (!checked.has(k)) base[k] = v;
+      outer: for (let ti = 0; ti < task.tests.length; ti++) {
+        const test = task.tests[ti];
+        const mm = new Model(model.rows, model.cols, Object.assign({}, base, test.set));
+        for (const a of ch.cells) {
+          if (!(a in test.expect)) continue;
+          const v = mm.val(a), exp = test.expect[a];
+          if (isErr(v)) { ok = false; msg = `${a} shows ${v.err}. ${v.msg}`; break outer; }
+          if (typeof v !== 'number' || Math.abs(v - exp) > 1e-6 * Math.max(1, Math.abs(exp))) {
+            ok = false;
+            msg = ti === 0 ? `${a} shows ${fmt(v) || 'nothing'}, but it should be ${fmt(exp)}.` : `${a} is only right for this data. Use cell names and ranges (like G8 or C3:C13) instead of typed values.`;
+            break outer;
+          }
+        }
+      }
+    }
+    return { label:ch.label, ok, msg };
+  });
+}
+
+/* build task slides */
+const summary = document.getElementById('summary');
+const taskList = document.getElementById('tasklist');
+TASKS.forEach((t, n) => {
+  const sec = document.createElement('section');
+  sec.className = 'slide task'; sec.dataset.title = t.title; sec.dataset.task = t.id;
+  const chips = t.uses.map(u => `<span class="chip">${esc(u)}</span>`).join('');
+  sec.innerHTML = `
+  <div class="slide-inner">
+    <header class="slide-head">
+      <div class="stack" style="gap:10px"><p class="eyebrow">Practice · Task ${n + 1} of ${TASKS.length}</p><h2>${esc(t.title)}</h2></div>
+      <div class="chips" aria-label="You will use">${chips}</div>
+    </header>
+    <div class="split${t.wide ? ' wide' : ''}">
+      <div class="stack">
+        <p class="lead">${t.lead}</p>
+        <ul class="steps">${t.steps.map(s => `<li>${s}</li>`).join('')}</ul>
+        <details class="hint"><summary>Need a hint?</summary><p>${t.hint}</p></details>
+        <div class="row">
+          <button class="btn primary check" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Check my sheet</button>
+          <button class="btn reset" type="button">Start over</button>
+        </div>
+        <div class="feedback" role="status" aria-live="polite"></div>
+      </div>
+      <div class="sheet-host"></div>
+    </div>
+  </div>`;
+  summary.before(sec);
+
+  const host = sec.querySelector('.sheet-host');
+  const key = 'fn8-task-' + t.id;
+  let saved = null; try { saved = JSON.parse(store.get(key) || 'null'); } catch(e){}
+  const view = new SheetView(host, new Model(t.rows, t.cols, saved || t.init), { widths:t.widths });
+  sec._view = view;
+  view.onchange = () => store.set(key, JSON.stringify(view.m.raw));
+  const fb = sec.querySelector('.feedback');
+  sec.querySelector('.check').addEventListener('click', () => {
+    const res = runChecks(t, view.m), all = res.every(r => r.ok);
+    fb.innerHTML = (all ? `<p class="win">All correct. Great work!</p>` : '') +
+      `<ul class="results">${res.map(r => `<li class="${r.ok ? 'ok' : 'no'}"><span class="ic">${r.ok ? '✓' : '✗'}</span><span>${esc(r.label)}${r.ok ? '' : `<small>${esc(r.msg)}</small>`}</span></li>`).join('')}</ul>`;
+    if (all) view.flash(t.checks.flatMap(c => c.cells));
+  });
+  const resetBtn = sec.querySelector('.reset'); let armed = 0;
+  resetBtn.addEventListener('click', () => {
+    if (!armed) { resetBtn.textContent = 'Click again to clear'; armed = setTimeout(() => { armed = 0; resetBtn.textContent = 'Start over'; }, 3000); return; }
+    clearTimeout(armed); armed = 0; resetBtn.textContent = 'Start over';
+    view.snap(); view.m.load(t.init); view.clip = null; view.select('A1'); store.del(key); fb.innerHTML = '';
+  });
+  const li = document.createElement('li');
+  li.innerHTML = `<button type="button"><span>${n + 1}. ${esc(t.title)}</span><span class="chips">${chips}</span></button>`;
+  li.querySelector('button').addEventListener('click', () => goTo(slides.indexOf(sec)));
+  taskList.appendChild(li);
+});
+
+/* build demo sheets */
+document.querySelectorAll('.sheet-host[data-demo]').forEach(host => {
+  const cfg = DEMOS[host.dataset.demo];
+  const view = new SheetView(host, new Model(cfg.rows, cfg.cols, cfg.init), { widths:cfg.widths, tools:cfg.tools });
+  host._view = view; host._cfg = cfg;
+  const cap = document.createElement('div'); cap.className = 'caption';
+  cap.innerHTML = `<p class="say"></p><button class="btn small replay" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Replay</button>`;
+  host.appendChild(cap);
+  host._say = cap.querySelector('.say');
+  const stepsList = host.closest('.slide').querySelector('.live-steps');
+  host._steps = stepsList ? [...stepsList.children] : null;
+  cap.querySelector('.replay').addEventListener('click', () => host._replay ? host._replay() : startDemo(host));
+});
+function startDemo(host, script){
+  const v = host._view, cfg = host._cfg;
+  v.stop(); v.clip = null; v.hist = []; v.setShowF(false); v.m.load(cfg.init); v.select('A1');
+  host._say.innerHTML = '';
+  if (host._steps) host._steps.forEach(li => li.classList.remove('now'));
+  const s = script || cfg.script;
+  if (s) v.play(s, { say:host._say, steps:host._steps });
+}
+
+/* function buttons (basic functions, SUMIF / COUNTIF) */
+function fnButtons(listId, hostSel, items, target){
+  const list = document.getElementById(listId), host = document.querySelector(hostSel);
+  const cfg = host._cfg;
+  items.forEach((o, i) => {
+    const res = fmt(new Model(cfg.rows, cfg.cols, Object.assign({}, cfg.init, { [target]:o.f })).val(target));
+    const li = document.createElement('li');
+    li.innerHTML = `<button class="op" type="button" aria-pressed="false"><span class="sym" style="font-size:.78rem">${esc(o.name)}</span><span class="txt"><span class="name">${esc(o.desc)}</span><span class="ex">${esc(o.f)}</span></span><span class="res">= ${esc(res)}</span></button>`;
+    li.firstElementChild.addEventListener('click', () => play(i));
+    list.appendChild(li);
+  });
+  function play(i){
+    const o = items[i];
+    list.querySelectorAll('.op').forEach((b, j) => b.setAttribute('aria-pressed', String(i === j)));
+    startDemo(host, [['sel', target], ['say', `${esc(o.desc)} <code>${esc(o.f)}</code>`], ['type', o.f], ['enter'], ['sel', target]]);
+  }
+  host._replay = () => play(Math.max(0, [...list.querySelectorAll('.op')].findIndex(b => b.getAttribute('aria-pressed') === 'true')));
+  return play;
+}
+const playFive = fnButtons('fnList', '[data-demo="five"]', FUNCS, 'A9');
+const playIfs = fnButtons('ifList', '[data-demo="ifs"]', IFS, 'B8');
+
+/* range readout */
+(() => {
+  const host = document.querySelector('[data-demo="range"]'), v = host._view;
+  const big = document.getElementById('rangeBig'), parts = document.getElementById('rangeParts');
+  const base = v.render.bind(v);
+  v.render = () => {
+    base();
+    const R = v.range(), cols = R.c2 - R.c1 + 1, rows = R.r2 - R.r1 + 1, n = cols * rows;
+    big.textContent = n > 1 ? `${addr(R.r1, R.c1)}:${addr(R.r2, R.c2)}` : addr(R.r1, R.c1);
+    let s = 0; for (let r = R.r1; r <= R.r2; r++) for (let c = R.c1; c <= R.c2; c++) { const x = v.m.val(addr(r, c)); if (typeof x === 'number') s += x; }
+    parts.innerHTML = `${cols} column${cols > 1 ? 's' : ''} × ${rows} row${rows > 1 ? 's' : ''} = <b>${n} cell${n > 1 ? 's' : ''}</b> · sum ${fmt(s)}`;
+  };
+  v.render();
+})();
+
+/* function machine */
+(() => {
+  const m = document.querySelector('.machine'), label = document.getElementById('mLabel'), out = document.getElementById('mOut');
+  const seq = [['SUM', '10'], ['MAX', '7'], ['MIN', '3'], ['AVERAGE', '5'], ['COUNT', '2']];
+  let k = 0;
+  out.addEventListener('animationiteration', () => { k = (k + 1) % seq.length; label.textContent = seq[k][0]; out.textContent = seq[k][1]; });
+  window.__machine = on => m.classList.toggle('run', on && !reduced);
+})();
+
+/* quiz */
+document.querySelectorAll('.q').forEach(q => {
+  q.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+    q.querySelectorAll('.opt').forEach(o => o.classList.remove('wrong'));
+    if (b.hasAttribute('data-right')) { b.classList.add('right'); q.querySelector('.why').hidden = false; }
+    else b.classList.add('wrong');
+  }));
+});
+
+
+/* ================= navigation ================= */
+const slides = [...document.querySelectorAll('.slide')];
+const prevBtn = document.getElementById('prev'), nextBtn = document.getElementById('next');
+const countEl = document.getElementById('count'), titleEl = document.getElementById('stitle'), progEl = document.getElementById('prog');
+let cur = -1;
+function enter(sec){
+  sec.querySelectorAll('.sheet-host[data-demo]').forEach(host => host._replay ? host._replay() : startDemo(host));
+  window.__machine(!!sec.querySelector('.machine'));
+}
+function leave(sec){ sec.querySelectorAll('.sheet-host').forEach(h => h._view && h._view.stop()); }
+function goTo(n, fromHash){
+  n = Math.max(0, Math.min(slides.length - 1, n));
+  if (n === cur) return;
+  const prev = cur; cur = n;
+  slides.forEach((s, i) => { s.classList.toggle('active', i === n); s.classList.toggle('before', i < n); s.setAttribute('aria-hidden', String(i !== n)); s.inert = i !== n; });
+  slides[n].scrollTop = 0;
+  countEl.textContent = `${n + 1} / ${slides.length}`;
+  titleEl.textContent = slides[n].dataset.title || '';
+  progEl.style.width = `${((n + 1) / slides.length) * 100}%`;
+  prevBtn.disabled = n === 0; nextBtn.disabled = n === slides.length - 1;
+  if (prev >= 0) leave(slides[prev]);
+  enter(slides[n]);
+  if (!fromHash) { ignoreHash = true; location.hash = 'slide-' + (n + 1); }
+}
+let ignoreHash = false;
+const fromLocation = () => { const m = location.hash.match(/^#slide-(\d+)$/); return m ? +m[1] - 1 : 0; };
+window.addEventListener('hashchange', () => { if (ignoreHash) { ignoreHash = false; return; } goTo(fromLocation(), true); });
+prevBtn.addEventListener('click', () => goTo(cur - 1));
+nextBtn.addEventListener('click', () => goTo(cur + 1));
+document.addEventListener('keydown', e => {
+  const tg = e.target;
+  if (tg.closest && tg.closest('.sheet, input, textarea, select')) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (['ArrowRight','PageDown'].includes(e.key) || (e.key === ' ' && !tg.closest('button, summary, a'))) { e.preventDefault(); goTo(cur + 1); }
+  else if (['ArrowLeft','PageUp'].includes(e.key)) { e.preventDefault(); goTo(cur - 1); }
+  else if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+  else if (e.key === 'End') { e.preventDefault(); goTo(slides.length - 1); }
+});
+let tx = null, ty = null;
+const deck = document.getElementById('deck');
+deck.addEventListener('touchstart', e => { if (e.target.closest('.sheet, input, .refwrap, .table-wrap')) { tx = null; return; } tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive:true });
+deck.addEventListener('touchend', e => {
+  if (tx === null) return;
+  const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) goTo(cur + (dx < 0 ? 1 : -1));
+  tx = null;
+}, { passive:true });
+
+goTo(fromLocation(), true);
+})();
+</script>
+<script>
+(function(){
+  var KEY = 'bilim-theme', order = ['auto', 'light', 'dark'];
+  var s = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var icons = {
+    auto: s + '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>',
+    light: s + '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    dark: s + '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'
+  };
+  var labels = { auto: 'Auto', light: 'Light', dark: 'Dark' };
+  function get(){ try { return localStorage.getItem(KEY) || 'auto'; } catch (e) { return 'auto'; } }
+  function apply(t){
+    var r = document.documentElement;
+    if (t === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', t);
+    try { localStorage.setItem(KEY, t); } catch (e) {}
+    document.querySelectorAll('.theme-btn').forEach(function(b){
+      b.innerHTML = icons[t] + '<span>' + labels[t] + '</span>';
+      b.setAttribute('aria-label', 'Theme: ' + labels[t] + '. Click to change.');
+      b.title = 'Theme: ' + labels[t] + ' (click to change)';
+    });
+  }
+  document.querySelectorAll('.theme-btn').forEach(function(b){
+    b.addEventListener('click', function(){ apply(order[(order.indexOf(get()) + 1) % 3]); });
+  });
+  apply(get());
+})();
+</script>
+</body>
+</html>
