@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Writing an Email in Gmail</title>
+<title>Send Your Project Documentation in Gmail</title>
 <script>try{var t=localStorage.getItem('bilim-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -504,25 +504,48 @@ label.chk{display:flex; gap:10px; align-items:flex-start; color:var(--ink); font
 label.chk input{width:18px; height:18px; margin-top:3px; accent-color:var(--accent); flex:none}
 .btn[aria-disabled="true"]{opacity:.5}
 .sentchk{padding:10px 12px; border:1px dashed var(--line); border-radius:10px}
+
+/* focused walkthrough: form → Gmail → check → send */
+.app-url .acct{flex:none; width:24px; height:24px; border-radius:50%; background:#1a73e8; color:#fff; font:700 .75rem/24px var(--body); text-align:center}
+.app-url .acct[hidden]{display:none}
+.app-form{position:absolute; inset:41px 0 0; padding:22px; display:flex; flex-direction:column; gap:10px; background:var(--paper)}
+.app-form[hidden]{display:none}
+.app-form i{display:block; height:26px; border:1px solid var(--line); border-radius:7px; background:var(--surface)}
+.app-form i.s{width:55%}
+.fake-gm{align-self:flex-start; margin-top:6px; background:var(--accent); color:#fff; font-weight:700; padding:9px 16px; border-radius:999px}
+.fake-gm.hov{filter:brightness(1.12)}
+.mini-cmp.big{left:12px; right:12px; top:50px; width:auto; border-radius:10px 10px 0 0; display:flex; flex-direction:column}
+.mini-cmp.big .mini-body{flex:1; overflow:hidden; font-size:.76rem; line-height:1.35}
+.mini-cmp.big .mini-body p{margin:0}
+.mini-cmp.big .mini-body p:empty{min-height:.6em}
+.hl-box{outline:2.5px solid var(--accent); outline-offset:1px; border-radius:4px; background:var(--selbg)}
+.acct-pop{position:absolute; right:10px; top:44px; z-index:9; display:flex; gap:10px; align-items:center; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:10px 12px; box-shadow:0 10px 26px -8px var(--shadow)}
+.acct-pop[hidden]{display:none}
+.acct-pop .av{width:30px; height:30px; border-radius:50%; background:#1a73e8; color:#fff; font-weight:700; display:grid; place-items:center}
+.acct-pop small{display:block; color:var(--muted)}
 </style>
 </head>
 <body>
 <main class="deck" id="deck">
 
 <!-- 1 -->
-<section class="slide" data-title="Sending an email in Gmail">
+<section class="slide" data-title="Send your project documentation">
   <div class="slide-inner">
     <div class="split">
       <div class="stack">
         <p class="eyebrow">Grade 10 · Digital communication</p>
-        <h1>Writing an email in <span class="hl">Gmail</span></h1>
-        <p class="lead">At school, at university and at work, people send emails. A good email is short, polite and easy to understand, and it links to your work.</p>
+        <h1>Send your project <span class="hl">in Gmail</span></h1>
+        <p class="lead">Today you send one real email: the link to your project documentation, to your teacher, in the proper format.</p>
         <ul class="goals">
-          <li><b>You will</b><span>send an email in Gmail step by step</span></li>
-          <li><b>You will</b><span>write and format it properly</span></li>
-          <li><b>You will</b><span>share a Google Docs link the right way</span></li>
+          <li><b>Step 1</b><span>open access to your Google Doc and copy the link</span></li>
+          <li><b>Step 2</b><span>learn the format of the email</span></li>
+          <li><b>Step 3</b><span>send it in Gmail and check it</span></li>
         </ul>
-        <p class="keys">Next slide: <kbd>→</kbd> · Back: <kbd>←</kbd> · The email windows in this lesson are live: you can type in them.</p>
+        <p class="keys">Next slide: <kbd>→</kbd> · Back: <kbd>←</kbd></p>
+        <a class="site-link" href="https://byerbol.github.io/bilim" target="_blank" rel="noopener">
+          <span class="eyebrow">Open this lesson on your device</span>
+          <b>byerbol.github.io/bilim</b>
+        </a>
       </div>
       <div class="stack" id="hero" style="position:relative; min-height:360px"></div>
     </div>
@@ -530,488 +553,83 @@ label.chk input{width:18px; height:18px; margin-top:3px; accent-color:var(--acce
 </section>
 
 <!-- 2 -->
-<section class="slide" data-title="Parts of an email">
+<section class="slide" data-title="Step 1: Share your Google Doc">
   <div class="slide-inner">
     <header class="slide-head">
-      <p class="eyebrow">Parts of an email</p>
-      <h2>Every email has the same parts</h2>
-      <p class="muted">Click a part to see where it is in the email.</p>
+      <p class="eyebrow">Step 1 of 3</p>
+      <h2>Open access to your document</h2>
+      <p class="muted">If you skip this step, the teacher clicks your link and sees “You need access”.</p>
     </header>
-    <div class="split">
-      <ul class="parts" id="parts">
-        <li><button type="button" data-part="to"><b>To</b><span>The main person who gets the email.</span></button></li>
-        <li><button type="button" data-part="cc"><b>Cc</b><span><i>Carbon copy</i>: people who should also know. Everyone can see them.</span></button></li>
-        <li><button type="button" data-part="bcc"><b>Bcc</b><span><i>Blind carbon copy</i>: a hidden copy. Nobody sees these addresses.</span></button></li>
-        <li><button type="button" data-part="subject"><b>Subject</b><span>What the email is about, in a few words.</span></button></li>
-        <li><button type="button" data-part="body"><b>Body</b><span>The message itself: greeting, text, closing.</span></button></li>
-        <li><button type="button" data-part="link"><b>Link</b><span>A link to your Google Doc, or an attached file.</span></button></li>
-        <li><button type="button" data-part="sig"><b>Signature</b><span>Your name and class at the end.</span></button></li>
-      </ul>
-      <div class="cmp static" id="anatomy" aria-label="Example email">
-        <div class="cmp-head"><span>New Message</span><span class="cmp-win" aria-hidden="true">_ ⤢ ✕</span></div>
-        <div class="cmp-field" data-zone="to"><label>To</label><span>askar.teacher@example.com</span></div>
-        <div class="cmp-field" data-zone="cc"><label>Cc</label><span>daniyar.10a@example.com</span></div>
-        <div class="cmp-field" data-zone="bcc"><label>Bcc</label><span class="muted">father@example.com</span></div>
-        <div class="cmp-field" data-zone="subject"><span>Project – Renewable energy in Kazakhstan, 10A</span></div>
-        <div class="cmp-body">
-          <div data-zone="body">
-            <p>Dear Mr Askar,</p><br>
-            <p>I am writing to send you our project for the informatics lesson.</p><br>
-            <p>Project name: <b>Renewable energy in Kazakhstan</b><br>Project documentation: <a class="lnk" data-zone="link">https://docs.google.com/document/d/1AbC…</a><br>Project authors: Serik Berikov, Arman Maksatov<br>Class: 10A</p><br>
-            <p>Thank you for your time.</p>
-          </div><br>
-          <div data-zone="sig"><p>Best regards,<br>Serik Berikov</p></div>
+    <div class="split wide-l">
+      <div class="stack">
+        <ol class="walk" id="shareSteps">
+          <li><span>Open your project documentation and click <b>Share</b> (top right).</span></li>
+          <li><span>Under <b>General access</b>, change <i>Restricted</i> to <b>Anyone with the link</b>.</span></li>
+          <li><span>Choose the role <b>Commenter</b>: the teacher can read and write comments.</span></li>
+          <li><span>Click <b>Copy link</b>.</span></li>
+          <li><span>Click <b>Done</b>. Keep the link: you paste it in Step 3.</span></li>
+        </ol>
+        <div class="row">
+          <button class="btn small" type="button" id="shareAgain">↻ Play again</button>
+          <a class="btn small" href="https://docs.new" target="_blank" rel="noopener">New Google Doc</a>
         </div>
-        <div class="cmp-foot"><span class="cmp-send">Send</span></div>
+      </div>
+      <div class="stack">
+        <div class="docs" id="shareDemo" aria-label="Animation of sharing a Google Doc"></div>
+        <p class="eyebrow">What a Docs link looks like</p>
+        <p class="urlbox"><span class="p1">https://docs.google.com/document/d/</span><span class="p2">1AbCdEfGh…xyz</span><span class="p3">/edit?usp=sharing</span></p>
+        <p class="muted" style="font-size:.9rem">Copy the <b>whole</b> link with <b>Copy link</b>. Do not type it.</p>
       </div>
     </div>
   </div>
 </section>
 
 <!-- 3 -->
-<section class="slide" data-title="Email addresses">
+<section class="slide" data-title="Step 2: The email">
   <div class="slide-inner">
     <header class="slide-head">
-      <p class="eyebrow">Email address</p>
-      <h2>One wrong letter and the email gets lost</h2>
+      <p class="eyebrow">Step 2 of 3</p>
+      <h2>The email you send</h2>
+      <p class="muted">Leave an empty line between the parts. Each project line starts with its label and a colon.</p>
     </header>
-    <div class="split">
-      <div class="stack">
-        <div class="addr-big" aria-label="arman.s at gmail.com">
-          <span><span class="ad-user">arman.s</span><small>user name</small></span>
-          <span><span class="ad-at">@</span><small>“at”</small></span>
-          <span><span class="ad-dom">gmail.com</span><small>mail service (domain)</small></span>
-        </div>
-        <ul class="points">
-          <li>There is exactly <b>one</b> <code>@</code>.</li>
-          <li><b>No spaces</b> and no commas. Use a dot: <code>gmail.com</code>, not <code>gmail,com</code>.</li>
-          <li>Letters, digits and <code>.</code> <code>_</code> <code>-</code> only. No Kazakh or Russian letters.</li>
-          <li>Capital letters do not matter: <code>ARMAN.S@GMAIL.COM</code> is the same address.</li>
-          <li>Check the domain. <code>gmial.com</code> is not <code>gmail.com</code>.</li>
-        </ul>
-      </div>
-      <div class="card stack addr-check">
-        <p class="eyebrow">Address checker</p>
-        <label for="addrIn" class="muted">Type an email address:</label>
-        <input id="addrIn" value="arman.s@gmail.com" autocomplete="off" spellcheck="false">
-        <div class="verdict" id="addrOut" role="status" aria-live="polite"></div>
-        <p class="muted" style="font-size:.9rem">Or try one of these:</p>
-        <div class="try" id="addrTry">
-          <button type="button">arman s@gmail.com</button>
-          <button type="button">arman.s.gmail.com</button>
-          <button type="button">arman.s@@gmail.com</button>
-          <button type="button">arman.s@gmail,com</button>
-          <button type="button">arman.s@gmial.com</button>
-          <button type="button">ARMAN.S@GMAIL.COM</button>
-          <button type="button">арман@gmail.com</button>
-        </div>
-      </div>
+    <div class="anno">
+      <div class="k-subj"><span class="tag">Subject</span><p class="txt"><b>Project documentation – Renewable energy in Kazakhstan, 10A</b><span class="note2">What + project name + class.</span></p></div>
+      <div class="k-greet"><span class="tag">Greeting</span><p class="txt">Dear Mr Askar,<span class="note2">Dear + Mr/Ms + name + comma.</span></p></div>
+      <div class="k-open"><span class="tag">Opening</span><p class="txt">I hope you are well. I am writing to send you our project documentation.<span class="note2">Why you are writing, in the first sentence.</span></p></div>
+      <div class="k-main"><span class="tag">Project info</span><p class="txt">Project name: Renewable energy in Kazakhstan<br>Project documentation: <span class="lnk">https://docs.google.com/document/d/1AbC…/edit?usp=sharing</span><br>Project authors: Serik Berikov, Arman Maksatov<br>Class: 10A<span class="note2">Four lines. Full names of all authors, with a comma between them.</span></p></div>
+      <div class="k-close"><span class="tag">Closing</span><p class="txt">I gave you access to comment.<br>Thank you for your time.<br><br>Best regards,<span class="note2">Say that the access is open, thank the teacher, sign off with a comma.</span></p></div>
+      <div class="k-sig"><span class="tag">Signature</span><p class="txt">Serik Berikov<span class="note2">Your full name.</span></p></div>
     </div>
   </div>
 </section>
 
 <!-- 4 -->
-<section class="slide" data-title="Step by step in Gmail">
+<section class="slide" data-title="Step 3: Send it in Gmail">
   <div class="slide-inner">
     <header class="slide-head">
-      <p class="eyebrow">Step by step</p>
-      <h2>How to send an email in Gmail</h2>
+      <p class="eyebrow">Step 3 of 3</p>
+      <h2>Send it in Gmail</h2>
+      <p class="muted">On the next slide you fill in a form. The page checks it and opens Gmail with the email ready.</p>
     </header>
     <div class="split wide-l">
       <div class="stack">
         <ol class="walk" id="walkSteps">
-          <li><span>Open <b>gmail.com</b> and sign in with your Google account.</span></li>
-          <li><span>Click <b>Compose</b> (top left). A “New Message” window opens.</span></li>
-          <li><span><b>To:</b> type the address of the person.</span></li>
-          <li><span><b>Subject:</b> a few words about the email.</span></li>
-          <li><span><b>Body:</b> greeting, your message, closing, name.</span></li>
-          <li><span><b>Format:</b> select a word and press <b>B</b> to make it bold.</span></li>
-          <li><span><b>Link:</b> select words and click the link button. Paste the Google Docs link.</span></li>
-          <li><span>Check everything and click <b>Send</b>. For a few seconds you can still click <b>Undo</b>.</span></li>
+          <li><span>Fill in the form and press <b>Open in Gmail</b>.</span></li>
+          <li><span>Gmail opens a <b>New Message</b> with everything filled in.</span></li>
+          <li><span>Top right: check it is <b>your own</b> Google account.</span></li>
+          <li><span><b>To:</b> your teacher's address, letter by letter.</span></li>
+          <li><span><b>Subject</b> and <b>body</b>: read them once more.</span></li>
+          <li><span>Click <b>Send</b>. For a few seconds you can still click <b>Undo</b>.</span></li>
         </ol>
         <div class="row"><button class="btn small" type="button" id="walkAgain">↻ Play again</button></div>
+        <p class="note">On a phone, use <b>Open in mail app</b>, or <b>Copy the text</b> and paste it into the Gmail app.</p>
       </div>
-      <div class="app" id="gmDemo" aria-label="Animation of sending an email in Gmail"></div>
+      <div class="app" id="gmDemo" aria-label="Animation of sending the email in Gmail"></div>
     </div>
   </div>
 </section>
 
-<!-- 5 -->
-<section class="slide" data-title="A proper email">
-  <div class="slide-inner">
-    <header class="slide-head">
-      <p class="eyebrow">Structure</p>
-      <h2>A proper email has six parts</h2>
-      <p class="muted">Leave an empty line between the parts. Short paragraphs are easier to read.</p>
-    </header>
-    <div class="anno">
-      <div class="k-subj"><span class="tag">Subject</span><p class="txt"><b>Project – Renewable energy in Kazakhstan, 10A</b><span class="note2">What and who. The teacher understands it before opening the email.</span></p></div>
-      <div class="k-greet"><span class="tag">Greeting</span><p class="txt">Dear Mr Askar,<span class="note2">Dear + name + comma. Then an empty line.</span></p></div>
-      <div class="k-open"><span class="tag">Opening</span><p class="txt">I hope you are well. I am writing to send you our project for the informatics lesson.<span class="note2">Why are you writing? Say it in the first sentence.</span></p></div>
-      <div class="k-main"><span class="tag">Project info</span><p class="txt">Project name: <b>Renewable energy in Kazakhstan</b><br>Project documentation: <span class="lnk">https://docs.google.com/document/d/1AbC…/edit?usp=sharing</span><br>Project authors: Serik Berikov, Arman Maksatov<br>Class: 10A<span class="note2">Each on its own line, so the teacher finds everything at once. Open the access to the link first.</span></p></div>
-      <div class="k-close"><span class="tag">Closing</span><p class="txt">Thank you for your time. I look forward to your feedback.<br>Best regards,<span class="note2">A polite last sentence and a sign-off with a comma.</span></p></div>
-      <div class="k-sig"><span class="tag">Signature</span><p class="txt">Serik Berikov<span class="note2">Your full name, so the teacher knows who is writing.</span></p></div>
-    </div>
-  </div>
-</section>
-
-<!-- 6 -->
-<section class="slide" data-title="Useful phrases">
-  <div class="slide-inner">
-    <header class="slide-head">
-      <p class="eyebrow">Text you can use</p>
-      <h2>Formal or informal?</h2>
-      <p class="muted">To a teacher, a school or a company: <b>formal</b>. To a friend: informal is fine.</p>
-    </header>
-    <div class="table-wrap">
-      <table class="phr">
-        <thead><tr><th>Part</th><th>Formal (teacher, school)</th><th>Informal (friend)</th></tr></thead>
-        <tbody>
-          <tr><td>Greeting</td><td>Dear Mr Askar, · Dear Mr Nurlan, · Good afternoon, Mr Askar,</td><td>Hi Daniyar,</td></tr>
-          <tr><td>Opening</td><td>I hope you are well. · I am writing to send you… · I am writing to ask about…</td><td>How are you?</td></tr>
-          <tr><td>Asking</td><td>Could you please check my work? · Would it be possible to…?</td><td>Can you…?</td></tr>
-          <tr><td>Link</td><td>Please find the link to my document below. · You can open my work here: …</td><td>Here's the link: …</td></tr>
-          <tr><td>Sorry</td><td>I am sorry for the late reply. · I apologise for the mistake.</td><td>Sorry!</td></tr>
-          <tr><td>Closing</td><td>Thank you for your time. · I look forward to your reply.</td><td>See you soon!</td></tr>
-          <tr><td>Sign-off</td><td>Best regards, · Kind regards, · Sincerely,</td><td>Bye, · See you,</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="subj-ex">
-      <div class="card good"><b>✓ Good subjects</b><p>Project – Renewable energy, 10A</p><p>Question about the project deadline</p><p>Late homework – Timur Bekov, 10B</p></div>
-      <div class="card bad"><b>✗ Bad subjects</b><p>(no subject) · hi · HOMEWORK!!!</p><p class="muted" style="font-family:var(--body)">The teacher gets many emails. Without a clear subject, yours may be lost or opened late.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- 7 -->
-<section class="slide" data-title="Formatting">
-  <div class="slide-inner">
-    <header class="slide-head">
-      <p class="eyebrow">Formatting</p>
-      <h2>Format to help the reader</h2>
-      <p class="muted">Try it: select text in the window, then use the buttons or the shortcuts.</p>
-    </header>
-    <div class="split wide-l">
-      <div class="stack">
-        <div class="card sc">
-          <kbd>⌘ B</kbd><span><b>Bold</b>: the most important words (a date, a title)</span>
-          <kbd>⌘ I</kbd><span><i>Italic</i>: titles of books and films</span>
-          <kbd>⌘ U</kbd><span><u>Underline</u>: better not; it looks like a link</span>
-          <kbd>⌘ K</kbd><span>Insert a link</span>
-          <kbd>⌘ ⇧ 7</kbd><span>Numbered list: steps in order</span>
-          <kbd>⌘ ⇧ 8</kbd><span>Bulleted list: things without order</span>
-          <kbd>⌘ \</kbd><span>Remove formatting</span>
-          <kbd>⌘ Z</kbd><span>Undo</span>
-          <kbd>⌘ ↵</kbd><span>Send the email</span>
-        </div>
-        <div class="dodont">
-          <div class="card do"><b>✓ Do</b><ul><li>Short paragraphs</li><li>Bold for 1–2 key things</li><li>Lists for steps</li><li>One normal font</li></ul></div>
-          <div class="card dont"><b>✗ Don't</b><ul><li>WRITE IN CAPITALS (it is shouting)</li><li>Many colours and sizes</li><li>Emojis to a teacher</li><li>One huge paragraph</li></ul></div>
-        </div>
-      </div>
-      <div class="stack"><div id="fmtSandbox"></div><p class="muted" style="font-size:.9rem">On Windows use <kbd>Ctrl</kbd> instead of <kbd>⌘</kbd>.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- 8 -->
-<section class="slide" data-title="Share a Google Doc">
-  <div class="slide-inner">
-    <header class="slide-head">
-      <p class="eyebrow">Google Docs link · part 1</p>
-      <h2>First, open access to your document</h2>
-      <p class="muted">If you skip this step, the teacher clicks your link and sees “You need access”.</p>
-    </header>
-    <div class="split wide-l">
-      <div class="stack">
-        <ol class="walk" id="shareSteps">
-          <li><span>Open your document and click <b>Share</b> (top right).</span></li>
-          <li><span>Under <b>General access</b>, change <i>Restricted</i> to <b>Anyone with the link</b>.</span></li>
-          <li><span>Choose the role: <b>Viewer</b>, <b>Commenter</b> or <b>Editor</b>.</span></li>
-          <li><span>Click <b>Copy link</b>.</span></li>
-          <li><span>Click <b>Done</b>. Now paste the link into your email.</span></li>
-        </ol>
-        <div class="roles">
-          <div class="card"><b>Viewer</b><small>can only read</small></div>
-          <div class="card"><b>Commenter</b><small>can read and write comments: best for homework</small></div>
-          <div class="card"><b>Editor</b><small>can change your text: for group work</small></div>
-        </div>
-        <div class="row"><button class="btn small" type="button" id="shareAgain">↻ Play again</button></div>
-      </div>
-      <div class="stack">
-        <div class="docs" id="shareDemo" aria-label="Animation of sharing a Google Doc"></div>
-        <p class="eyebrow">What a Docs link looks like</p>
-        <p class="urlbox"><span class="p1">https://docs.google.com/document/d/</span><span class="p2">1AbCdEfGh…xyz</span><span class="p3">/edit?usp=sharing</span></p>
-        <p class="muted" style="font-size:.9rem">The long code in the middle is the ID of your file. Copy the <b>whole</b> link, do not type it.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 9 -->
-<section class="slide" data-title="Add the link to the email">
-  <div class="slide-inner">
-    <header class="slide-head">
-      <p class="eyebrow">Google Docs link · part 2</p>
-      <h2>Three ways to put the link in your email</h2>
-    </header>
-    <div class="ways">
-      <div class="card"><span class="num">1</span><b>Paste the link</b><small>After “Project documentation:” press <kbd>⌘ V</kbd>. Gmail makes it clickable. Simple and clear.</small></div>
-      <div class="card"><span class="num">2</span><b>Link on words</b><small>Write “my project”, select it, press <kbd>⌘ K</kbd> and paste the link. Short and neat.</small></div>
-      <div class="card"><span class="num">3</span><b>Google Drive button</b><small>Click the Drive icon at the bottom of the window, choose your file, then <b>Insert</b> as <b>Drive link</b>.</small></div>
-    </div>
-    <div class="split">
-      <div class="mini-cmp inline" id="linkDemo" aria-label="Animation of inserting a link"></div>
-      <div class="stack">
-        <p class="eyebrow">Gmail checks the access</p>
-        <div class="warnbox">
-          <b>When you click Send with a Drive link and the file is Restricted, Gmail asks:</b>
-          <span>The people you are sending to do not have access to this file. Do you want to share it with them?</span>
-          <div class="wb-btns"><span class="pri">Share</span><span>Don't share</span></div>
-        </div>
-        <p class="note">Choose <b>Share</b> and pick the role. Then your teacher can open the file. Better: open the access before you send (part 1).</p>
-        <p class="note">A Google Doc link is better than attaching a Word file: the teacher always sees your newest version, and can comment on it.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 10 -->
-<section class="slide" data-title="Spot the mistakes">
-  <div class="slide-inner">
-    <header class="slide-head">
-      <p class="eyebrow">Spot the mistakes</p>
-      <h2>This email has 7 mistakes. Find them!</h2>
-      <p class="muted">Click on every mistake in the email.</p>
-    </header>
-    <div class="split">
-      <div class="cmp static bad-mail" id="badMail">
-        <div class="cmp-head"><span>New Message</span><span class="cmp-win" aria-hidden="true">_ ⤢ ✕</span></div>
-        <div class="cmp-field"><label>To</label><span class="err" data-e="0">askar.teacher@gmial.com</span></div>
-        <div class="cmp-field"><span class="err muted" data-e="1">(no subject)</span></div>
-        <div class="cmp-body">
-          <p><span class="err" data-e="2">hey teacher!!!</span></p><br>
-          <p><span class="err" data-e="3">I CANT FIND THE TASK</span>, can <span class="err" data-e="4">u</span> send it again? <span class="err" data-e="5">My project is in my Google Docs.</span></p><br>
-          <p><span class="err" data-e="6">bye</span></p>
-        </div>
-      </div>
-      <div class="stack">
-        <p class="score" id="badScore">0 / 7 found</p>
-        <ul class="foundlist" id="badFound"></ul>
-        <div class="row"><button class="btn small" type="button" id="badReveal">Show all and the fixed email</button></div>
-        <div class="card tpl" id="badFixed" hidden><span class="subj">To: askar.teacher@gmail.com
-Subject: Question about the project task – Timur, 10B</span>Dear Mr Askar,
-
-I cannot find the project task. Could you please send it again?
-Here is my draft: <span class="lnk">my project</span>.
-
-Thank you.
-Best regards,
-Timur Bekov, 10B</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 11 -->
-<section class="slide" data-title="Before you click Send">
-  <div class="slide-inner">
-    <header class="slide-head">
-      <p class="eyebrow">Before you click Send</p>
-      <h2>Check, then send</h2>
-    </header>
-    <div class="split">
-      <div class="stack">
-        <ul class="checks" id="sendChecks">
-          <li><label><input type="checkbox"> The address is correct (letter by letter).</label></li>
-          <li><label><input type="checkbox"> The subject says what and who.</label></li>
-          <li><label><input type="checkbox"> Greeting with the name, and a polite closing.</label></li>
-          <li><label><input type="checkbox"> No slang, no CAPITALS, no spelling mistakes.</label></li>
-          <li><label><input type="checkbox"> The link opens, and access is set to <b>Anyone with the link</b>.</label></li>
-          <li><label><input type="checkbox"> My name and class are at the end.</label></li>
-        </ul>
-        <p class="note">Sent too early? Gmail shows <b>Undo</b> at the bottom left for about 5 seconds. You can make it up to 30 seconds: <b>Settings ⚙ → See all settings → Undo Send</b>.</p>
-      </div>
-      <div class="four">
-        <div class="card"><b>Who gets it?</b><dl><dt>To</dt><dd>the main person</dd><dt>Cc</dt><dd>should also know, everyone sees</dd><dt>Bcc</dt><dd>hidden copy: use it when you write to many people who don't know each other</dd></dl></div>
-        <div class="card"><b>Answering</b><dl><dt>Reply</dt><dd>only to the sender</dd><dt>Reply all</dt><dd>to the sender and everyone in To and Cc. Think twice!</dd><dt>Forward</dt><dd>send the email on to a new person</dd></dl></div>
-        <div class="card"><b>Drafts</b><span class="muted">Gmail saves your unfinished email in <b>Drafts</b> automatically. You can close the window and finish later.</span></div>
-        <div class="card"><b>Answer in time</b><span class="muted">Answer school emails within one day. Even “Thank you, I got it” is polite.</span></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 12 -->
-<section class="slide" data-title="Email templates">
-  <div class="slide-inner">
-    <header class="slide-head">
-      <p class="eyebrow">Text you can use</p>
-      <h2>Ready email templates</h2>
-      <p class="muted">Copy a template, then change the <span style="background:#fff3b0; color:#3a2f00; padding:0 3px; border-radius:3px">yellow parts</span>.</p>
-    </header>
-    <div class="tabs" role="tablist" id="tplTabs">
-      <button type="button" role="tab" aria-selected="true" data-tpl="homework">Sending a project</button>
-      <button type="button" role="tab" aria-selected="false" data-tpl="question">Asking a question</button>
-      <button type="button" role="tab" aria-selected="false" data-tpl="late">Late project</button>
-      <button type="button" role="tab" aria-selected="false" data-tpl="group">Group project</button>
-    </div>
-    <div class="card tpl" id="tplBox" role="tabpanel"></div>
-    <div class="row"><button class="btn primary small" type="button" id="tplCopy">Copy the text</button><span class="muted" id="tplMsg" role="status"></span></div>
-  </div>
-</section>
-
-<!-- 13 -->
-<section class="slide" data-title="Quick check">
-  <div class="slide-inner">
-    <header class="slide-head">
-      <p class="eyebrow">Quick check</p>
-      <h2>What do you think?</h2>
-      <p class="muted">Click an answer. The explanation appears when you find the right one.</p>
-    </header>
-    <div class="quiz">
-      <div class="q">
-        <p><b>You write to the whole class. Nobody should see the other addresses. Where do you put them?</b></p>
-        <div class="opts">
-          <button class="opt">To</button>
-          <button class="opt">Cc</button>
-          <button class="opt" data-right>Bcc</button>
-        </div>
-        <p class="why" hidden><b>Bcc.</b> Bcc is a hidden copy. People in To and Cc can see all the other addresses.</p>
-      </div>
-      <div class="q">
-        <p><b>The teacher clicks your link and sees “You need access”. Why?</b></p>
-        <div class="opts">
-          <button class="opt">The link is too long</button>
-          <button class="opt" data-right>General access is still “Restricted”</button>
-          <button class="opt">The teacher has no Gmail</button>
-        </div>
-        <p class="why" hidden><b>Restricted.</b> Open Share and change it to “Anyone with the link”.</p>
-      </div>
-      <div class="q">
-        <p><b>The teacher should comment on your project but not change it. Which role?</b></p>
-        <div class="opts">
-          <button class="opt">Viewer</button>
-          <button class="opt" data-right>Commenter</button>
-          <button class="opt">Editor</button>
-        </div>
-        <p class="why" hidden><b>Commenter.</b> A viewer cannot comment; an editor can change your text.</p>
-      </div>
-      <div class="q">
-        <p><b>Which is the best start of an email to a teacher?</b></p>
-        <div class="opts">
-          <button class="opt">hey!!!</button>
-          <button class="opt" data-right>Dear Mr Askar,</button>
-          <button class="opt">Hello teacher how are u</button>
-        </div>
-        <p class="why" hidden><b>Dear Mr Askar,</b> Dear + name + comma is polite and formal.</p>
-      </div>
-      <div class="q">
-        <p><b>On a Mac, which shortcut turns selected words into a link?</b></p>
-        <div class="opts">
-          <button class="opt"><code>⌘ L</code></button>
-          <button class="opt" data-right><code>⌘ K</code></button>
-          <button class="opt"><code>⌘ B</code></button>
-        </div>
-        <p class="why" hidden><b>⌘ K</b> (Ctrl + K on Windows). ⌘ B makes text bold.</p>
-      </div>
-      <div class="q">
-        <p><b>You clicked Send and saw a mistake. What do you do first?</b></p>
-        <div class="opts">
-          <button class="opt" data-right>Click Undo at the bottom left, quickly</button>
-          <button class="opt">Delete the email from Sent</button>
-          <button class="opt">Send the same email again</button>
-        </div>
-        <p class="why" hidden><b>Undo.</b> For a few seconds the email is not really sent. Deleting it from Sent does not take it back.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- 14 -->
-<section class="slide" data-title="Practice">
-  <div class="slide-inner">
-    <header class="slide-head">
-      <p class="eyebrow">Practice</p>
-      <h2>Your turn: seven tasks</h2>
-    </header>
-    <div class="split">
-      <div class="stack">
-        <ol class="howto">
-          <li><span>The tasks use a practice email window. It works like Gmail, but nothing is really sent.</span></li>
-          <li><span>Tasks 1–6 use practice addresses that end with <code>@example.com</code>. Nobody gets these emails.</span></li>
-          <li><span><b>Task 7 is real:</b> you send your project documentation to your teacher in Gmail.</span></li>
-          <li><span>Press <b>Send</b> or <b>Check</b>. The page checks your email and tells you what to fix.</span></li>
-        </ol>
-        <div class="mission">
-          <p class="eyebrow">Real mission</p>
-          <p><b>Task 7, for real:</b> make a Google Doc with your project documentation and open the access. Task 7 checks your email and opens it in Gmail, ready to send. Your teacher will tell you the address.</p>
-          <div class="row">
-            <a class="btn primary small" href="https://docs.new" target="_blank" rel="noopener">New Google Doc</a>
-            <a class="btn small" href="https://mail.google.com/mail/?view=cm&amp;fs=1" target="_blank" rel="noopener">Open Gmail: new email</a>
-          </div>
-        </div>
-        <a class="site-link" href="https://byerbol.github.io/bilim" target="_blank" rel="noopener">
-          <span class="eyebrow">Open this lesson on your device</span>
-          <b>byerbol.github.io/bilim</b>
-        </a>
-      </div>
-      <div class="stack">
-        <p class="eyebrow">Jump to a task</p>
-        <ul class="tasklist" id="tasklist"></ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- task slides are inserted here -->
-
-<section class="slide" data-title="Summary" id="summary">
-  <div class="slide-inner">
-    <header class="slide-head">
-      <p class="eyebrow">Summary</p>
-      <h2>Cheat sheet</h2>
-    </header>
-    <div class="split">
-      <div class="stack">
-        <div class="table-wrap">
-          <table class="sum">
-            <thead><tr><th>Do this</th><th>How</th></tr></thead>
-            <tbody>
-              <tr><td><code>New email</code></td><td>Compose (top left)</td></tr>
-              <tr><td><code>To · Cc · Bcc</code></td><td>main person · also knows · hidden copy</td></tr>
-              <tr><td><code>Subject</code></td><td>what + who: “Project – Renewable energy, 10A”</td></tr>
-              <tr><td><code>Body</code></td><td>greeting · opening · project info · closing · name</td></tr>
-              <tr><td><code>Project info</code></td><td>Project name · Project documentation · Project authors · Class</td></tr>
-              <tr><td><code>⌘ B · ⌘ I · ⌘ K</code></td><td>bold · italic · link</td></tr>
-              <tr><td><code>⌘ ⇧ 7 · ⌘ ⇧ 8</code></td><td>numbered list · bulleted list</td></tr>
-              <tr><td><code>Share</code></td><td>Anyone with the link → role → Copy link</td></tr>
-              <tr><td><code>Undo</code></td><td>bottom left, a few seconds after Send</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <div class="stack">
-        <p class="eyebrow">Terminology · Терминология</p>
-        <div class="card terms">
-          <p><b>email address</b> <span>· электрондық пошта мекенжайы · адрес электронной почты</span></p>
-          <p><b>recipient</b> <span>· алушы · получатель</span></p>
-          <p><b>subject</b> <span>· тақырып · тема</span></p>
-          <p><b>attachment</b> <span>· тіркеме · вложение</span></p>
-          <p><b>link</b> <span>· сілтеме · ссылка</span></p>
-          <p><b>signature</b> <span>· қолтаңба · подпись</span></p>
-          <p><b>to reply</b> <span>· жауап беру · ответить</span></p>
-          <p><b>to forward</b> <span>· қайта жіберу · переслать</span></p>
-          <p><b>to share</b> <span>· бөлісу · поделиться</span></p>
-          <p><b>access</b> <span>· қолжетімділік · доступ</span></p>
-          <p><b>draft</b> <span>· жоба · черновик</span></p>
-          <p><b>formatting</b> <span>· пішімдеу · форматирование</span></p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+<!-- 5: the task slide is inserted here -->
 
 </main>
 
@@ -1126,7 +744,7 @@ const hero = (() => {
       cmp.className = 'mini-cmp closed'; toast.classList.remove('show'); to.textContent = ''; subj.textContent = ''; body.innerHTML = '';
       await w(500); cmp.classList.remove('closed'); await w(500);
       await typeText(to, 'askar.teacher@example.com', w, 30);
-      await typeText(subj, 'Project – Renewable energy, 10A', w, 30);
+      await typeText(subj, 'Project documentation – Renewable energy, 10A', w, 30);
       for (const line of ['Dear Mr Askar,', 'Project documentation: ', 'Project authors: Serik Berikov, Arman Maksatov', 'Class: 10A', 'Best regards,', 'Serik Berikov']) {
         const p = document.createElement('p'); body.appendChild(p); await typeText(p, line, w, 25);
         if (line.startsWith('Project documentation')) { const a = document.createElement('span'); a.className = 'lnk'; p.appendChild(a); await typeText(a, 'docs.google.com/document/d/1AbC…', w, 25); }
@@ -1138,16 +756,7 @@ const hero = (() => {
   return { start(){ R.start(loop); }, stop(){ R.stop(); } };
 })();
 
-/* ================= parts of an email ================= */
-(() => {
-  const box = $('#anatomy');
-  $$('#parts button').forEach(b => b.addEventListener('click', () => {
-    $$('#parts button').forEach(x => x.classList.toggle('on', x === b));
-    $$('[data-zone]', box).forEach(z => z.classList.toggle('zone-on', z.dataset.zone === b.dataset.part));
-  }));
-})();
-
-/* ================= address checker ================= */
+/* ================= address check ================= */
 const TYPO = { 'gmial.com':'gmail.com', 'gmal.com':'gmail.com', 'gamil.com':'gmail.com', 'gmail.co':'gmail.com', 'gmai.com':'gmail.com', 'gmail.con':'gmail.com', 'mail.r':'mail.ru', 'yandex.r':'yandex.ru', 'gmaill.com':'gmail.com' };
 function checkAddr(raw){
   const s = raw.trim();
@@ -1170,56 +779,50 @@ function checkAddr(raw){
   if (fix) return { ok:false, why:`Looks like a typo. Did you mean ${user}@${fix}?` };
   return { ok:true, why: s !== s.toLowerCase() ? 'Correct. Capital letters do not matter, but people usually write addresses in small letters.' : 'Correct address.' , user, dom };
 }
-(() => {
-  const inp = $('#addrIn'), out = $('#addrOut');
-  const show = () => {
-    const r = checkAddr(inp.value);
-    out.className = 'verdict ' + (r.ok ? 'ok' : 'no');
-    out.innerHTML = `<span class="ic">${r.ok ? '✓' : '✗'}</span><span>${esc(r.why)}${r.ok ? `<br><small class="muted">user name: <b class="ad-user">${esc(r.user)}</b> · domain: <b class="ad-dom">${esc(r.dom)}</b></small>` : ''}</span>`;
-  };
-  inp.addEventListener('input', show);
-  $$('#addrTry button').forEach(b => b.addEventListener('click', () => { inp.value = b.textContent; show(); }));
-  show();
-})();
 
-/* ================= walkthrough: send an email in Gmail ================= */
+/* ================= walkthrough: open in Gmail, check, send ================= */
 const walk = (() => {
   const app = $('#gmDemo');
-  app.innerHTML = `<div class="app-url"><span class="dots"><i></i><i></i><i></i></span><span class="url"></span></div>
+  const BODY = ['Dear Mr Askar,', '', 'I hope you are well. I am writing to send you our project documentation.', '',
+    'Project name: Renewable energy in Kazakhstan', 'Project documentation: @', 'Project authors: Serik Berikov, Arman Maksatov', 'Class: 10A', '',
+    'I gave you access to comment.', 'Thank you for your time.', '', 'Best regards,', 'Serik Berikov'];
+  app.innerHTML = `<div class="app-url"><span class="dots"><i></i><i></i><i></i></span><span class="url"></span><span class="acct" title="Your account">S</span></div>
+    <div class="app-form"><b>Your email</b><i></i><i></i><i class="s"></i><i></i><i class="s"></i><span class="fake-gm">Open in Gmail</span></div>
     <div class="app-main off"><aside class="app-side"><span class="compose-pill">${IC.pen}Compose</span><ul><li class="on">Inbox <b>3</b></li><li>Starred</li><li>Sent</li><li>Drafts</li></ul></aside>
-    <div class="app-list">${[['Mr Askar','Project task – due Friday','9:40'],['Daniyar','Group project slides','8:15'],['Timur','Football after school?','Mon'],['School','Science fair on Friday','Mon'],['Google','Security alert','Sun']].map((r,i)=>`<div class="app-row${i<3?' unread':''}"><span>${r[0]}</span><span>${r[1]}</span><span class="t">${r[2]}</span></div>`).join('')}</div></div>
-    <div class="mini-cmp closed">${miniCompose()}</div>
+    <div class="app-list">${[['Mr Askar','Project task – due Friday','9:40'],['Arman','Our project doc','8:15'],['School','Science fair on Friday','Mon']].map((r,i)=>`<div class="app-row${i<2?' unread':''}"><span>${r[0]}</span><span>${r[1]}</span><span class="t">${r[2]}</span></div>`).join('')}</div></div>
+    <div class="mini-cmp big closed">${miniCompose()}</div>
+    <div class="acct-pop" hidden><span class="av">S</span><div><b>Serik Berikov</b><small>serik.b@example.com</small></div></div>
     <div class="toast"><span>Message sent</span><u>Undo</u><u>View message</u></div>${CURSOR}`;
   const steps = $$('#walkSteps li');
-  const url = $('.url', app), main = $('.app-main', app), pill = $('.compose-pill', app), cmp = $('.mini-cmp', app), toast = $('.toast', app), cur = $('.cursor', app);
-  const to = $('[data-f=to] b', cmp), subj = $('[data-f=subj] b', cmp), body = $('.mini-body', cmp);
-  const bB = $('[data-t=b]', cmp), bL = $('[data-t=link]', cmp), send = $('.cmp-send', cmp), lp = $('.mini-link', cmp), lpU = $('b', lp);
+  const url = $('.url', app), acct = $('.acct', app), pop = $('.acct-pop', app), form = $('.app-form', app), gmBtn = $('.fake-gm', app);
+  const main = $('.app-main', app), cmp = $('.mini-cmp', app), toast = $('.toast', app), cur = $('.cursor', app);
+  const to = $('[data-f=to] b', cmp), subj = $('[data-f=subj] b', cmp), body = $('.mini-body', cmp), send = $('.cmp-send', cmp);
   const R = runner();
+  const boxes = () => $$('.hl-box', app).forEach(e => e.classList.remove('hl-box'));
   function reset(){
-    mark(steps, -1); url.textContent = ''; main.classList.add('off'); cmp.className = 'mini-cmp closed'; toast.classList.remove('show');
-    to.textContent = ''; subj.textContent = ''; body.innerHTML = ''; lp.hidden = true; lpU.textContent = ''; bB.classList.remove('on'); bL.classList.remove('on');
+    mark(steps, -1); boxes(); url.textContent = 'byerbol.github.io/bilim'; acct.hidden = true; pop.hidden = true; form.hidden = false; gmBtn.classList.remove('hov');
+    main.classList.add('off'); cmp.className = 'mini-cmp big closed'; toast.classList.remove('show');
+    to.textContent = ''; subj.textContent = ''; body.innerHTML = '';
     cur.style.transform = 'translate(60px,300px)';
   }
-  const line = () => { const p = document.createElement('p'); body.appendChild(p); return p; };
-  const span = (p, cls) => { const s = document.createElement('span'); if (cls) s.className = cls; p.appendChild(s); return s; };
+  function fill(){
+    to.textContent = 'askar.teacher@example.com'; subj.textContent = 'Project documentation – Renewable energy in Kazakhstan, 10A';
+    body.innerHTML = BODY.map(s => `<p>${s.includes('@') ? 'Project documentation: <span class="lnk">https://docs.google.com/document/d/1AbC…/edit</span>' : esc(s)}</p>`).join('');
+  }
   async function play(w){
-    reset(); await w(500);
-    mark(steps, 0); await typeText(url, 'mail.google.com', w, 55); await w(350); main.classList.remove('off'); await w(700);
-    mark(steps, 1); await moveTo(app, cur, pill, w); await click(cur, w); cmp.classList.remove('closed'); await w(600);
-    mark(steps, 2); await moveTo(app, cur, to.parentElement, w, .35); await click(cur, w); await typeText(to, 'askar.teacher@example.com', w, 32); await w(300);
-    mark(steps, 3); await moveTo(app, cur, subj.parentElement, w, .35); await click(cur, w); await typeText(subj, 'Project – Renewable energy, 10A', w, 32); await w(300);
-    mark(steps, 4); await moveTo(app, cur, body, w, .4, .2); await click(cur, w);
-    await typeText(line(), 'Dear Mr Askar,', w, 26);
-    const l2 = line(); await typeText(span(l2), 'Project name: ', w, 26); const title = span(l2); await typeText(title, 'Renewable energy', w, 26);
-    const l3 = line(); await typeText(span(l3), 'Project documentation: ', w, 26); const lk = span(l3); await typeText(lk, 'my project', w, 26);
-    await typeText(line(), 'Project authors: Serik Berikov, Arman Maksatov', w, 20); await typeText(line(), 'Class: 10A', w, 26);
-    await typeText(line(), 'Best regards,', w, 26); await typeText(line(), 'Serik Berikov', w, 26); await w(400);
-    mark(steps, 5); title.classList.add('sel'); await w(500); await moveTo(app, cur, bB, w); await click(cur, w); bB.classList.add('on'); title.style.fontWeight = '700'; await w(600); title.classList.remove('sel'); bB.classList.remove('on'); await w(300);
-    mark(steps, 6); lk.classList.add('sel'); await w(500); await moveTo(app, cur, bL, w); await click(cur, w); bL.classList.add('on'); lp.hidden = false; await w(300);
-    await typeText(lpU, 'docs.google.com/document/d/1AbC…', w, 30); await w(600); lp.hidden = true; bL.classList.remove('on'); lk.classList.remove('sel'); lk.className = 'lnk'; await w(700);
-    mark(steps, 7); await moveTo(app, cur, send, w); await click(cur, w); cmp.classList.add('fly'); await w(500); toast.classList.add('show'); await w(1500); mark(steps, 8);
+    reset(); await w(600);
+    mark(steps, 0); await moveTo(app, cur, gmBtn, w); gmBtn.classList.add('hov'); await click(cur, w); await w(300);
+    mark(steps, 1); form.hidden = true; url.textContent = ''; await typeText(url, 'mail.google.com', w, 40); acct.hidden = false; main.classList.remove('off'); await w(500);
+    fill(); cmp.classList.remove('closed'); await w(1100);
+    mark(steps, 2); await moveTo(app, cur, acct, w); await click(cur, w); acct.classList.add('hl-box'); pop.hidden = false; await w(1600); pop.hidden = true; boxes(); await w(300);
+    mark(steps, 3); await moveTo(app, cur, to.parentElement, w, .55); to.parentElement.classList.add('hl-box'); await w(1400); boxes();
+    mark(steps, 4); await moveTo(app, cur, subj.parentElement, w, .55); subj.parentElement.classList.add('hl-box'); await w(1100); boxes();
+    for (const i of [4, 5, 6, 7]) { const p = body.children[i]; await moveTo(app, cur, p, w, .85); p.classList.add('hl-box'); await w(650); }
+    await w(500); boxes();
+    mark(steps, 5); await moveTo(app, cur, send, w); await click(cur, w); cmp.classList.add('fly'); await w(500); toast.classList.add('show'); await w(1500); mark(steps, 6);
   }
   $('#walkAgain').addEventListener('click', () => R.start(play));
+  reset(); fill();
   return { start(){ R.start(play); }, stop(){ R.stop(); } };
 })();
 
@@ -1307,492 +910,15 @@ const shareDemo = (() => {
   return { start(){ R.start(play); }, stop(){ R.stop(); } };
 })();
 
-/* ================= insert a link on words ================= */
-const linkDemo = (() => {
-  const host = $('#linkDemo');
-  host.innerHTML = miniCompose('<div class="keycap">⌘ K</div>') + CURSOR;
-  const to = $('[data-f=to] b', host), subj = $('[data-f=subj] b', host), body = $('.mini-body', host), lp = $('.mini-link', host), lpU = $('b', lp), key = $('.keycap', host), cur = $('.cursor', host);
-  to.textContent = 'askar.teacher@example.com'; subj.textContent = 'Project – Renewable energy, 10A';
-  lp.style.bottom = '76px'; $('span', lp).textContent = 'Web address (URL) for “my project”';
-  cur.style.display = 'none';
-  const R = runner();
-  async function play(w){
-    body.innerHTML = '<p>Dear Mr Askar,</p><p>Project documentation: <span class="w">my project</span></p><p>Project authors: Serik Berikov, Arman Maksatov</p><p>Class: 10A</p>';
-    const word = $('.w', body); lp.hidden = true; lpU.textContent = ''; key.classList.remove('show');
-    await w(900); word.classList.add('sel'); await w(700);
-    key.classList.add('show'); await w(900); key.classList.remove('show'); lp.hidden = false;
-    await typeText(lpU, 'https://docs.google.com/document/d/1AbC…/edit', w, 28); await w(700);
-    lp.hidden = true; word.classList.remove('sel'); word.className = 'lnk'; await w(2600, true);
-    R.start(play);
-  }
-  return { start(){ R.start(play); }, stop(){ R.stop(); } };
-})();
-
-/* ================= spot the mistakes ================= */
-(() => {
-  const WHY = [
-    ['Wrong address', '“gmial.com” is a typo. The email will not arrive. It must be gmail.com.'],
-    ['No subject', 'The teacher does not know what the email is about.'],
-    ['Informal greeting', '“hey teacher!!!” is not polite. Write “Dear Mr Askar,”.'],
-    ['CAPITAL LETTERS', 'Capitals look like shouting. Write normally.'],
-    ['Slang', '“u” is chat language. Write “you”.'],
-    ['No link', 'The teacher cannot open “my Google Docs”. Put a link to the document.'],
-    ['No closing or name', '“bye” is not a closing, and who is writing? Add “Best regards,” and your name and class.']
-  ];
-  const found = new Set(), list = $('#badFound'), score = $('#badScore');
-  function add(i){
-    if (found.has(i)) return; found.add(i);
-    $(`[data-e="${i}"]`).classList.add('found');
-    const li = document.createElement('li'); li.innerHTML = `<b>${esc(WHY[i][0])}:</b> ${esc(WHY[i][1])}`; list.appendChild(li);
-    score.textContent = found.size === 7 ? '7 / 7 found. Well done!' : `${found.size} / 7 found`;
-    if (found.size === 7) $('#badFixed').hidden = false;
-  }
-  $$('#badMail .err').forEach(e => e.addEventListener('click', () => add(+e.dataset.e)));
-  $('#badReveal').addEventListener('click', () => { for (let i = 0; i < 7; i++) add(i); $('#badFixed').hidden = false; });
-})();
-
-/* ================= templates ================= */
-const TPL = {
-  homework: { subj:'Project – [Project name], [10A]', text:
-`Dear Mr [Teacher's name],
-
-I hope you are well. I am writing to send you our project for the [informatics] lesson.
-
-Project name: [Project name]
-Project documentation: {link:[paste the link]}
-Project authors: [Name Surname], [Name Surname]
-Class: [10A]
-
-I gave you access to comment.
-Thank you for your time.
-
-Best regards,
-[Name Surname]` },
-  question: { subj:'Question about [the task / topic]', text:
-`Dear Mr [Teacher's name],
-
-I have a question about [the task for Friday].
-I do not understand [what exactly]. Could you please explain [it / where I can find the materials]?
-
-Thank you in advance.
-
-Kind regards,
-[Name Surname]
-Class: [10A]` },
-  late: { subj:'Late project – [Your name], [10A]', text:
-`Dear Mr [Teacher's name],
-
-I am sorry that I could not send my project on time. I was ill on [Monday].
-
-Project name: [Project name]
-Project documentation: {link:[paste the link]}
-Project authors: [Name Surname]
-Class: [10A]
-
-Could you please check it when you have time?
-Thank you for understanding.
-
-Best regards,
-[Name Surname]` },
-  group: { subj:'Group project – [Project name], [10A]', text:
-`Dear Mr [Teacher's name],
-
-We are sending you our group project.
-
-Project name: [Project name]
-Project documentation: {link:[paste the link]}
-Project authors: [Name Surname], [Name Surname], [Name Surname]
-Class: [10A]
-
-Who did what:
-1. [Name] – research
-2. [Name] – slides
-3. [Name] – speech
-
-All group members are in Cc.
-Thank you.
-
-Best regards,
-[Name Surname]` }
-};
-(() => {
-  const box = $('#tplBox'), msg = $('#tplMsg');
-  let curT = 'homework';
-  const html = t => esc(t).replace(/\{link:([^}]+)\}/g, '<span class="lnk">$1</span>').replace(/\[([^\]]+)\]/g, '<span class="ph">[$1]</span>');
-  const plain = t => t.replace(/\{link:([^}]+)\}/g, '$1');
-  function show(k){
-    curT = k; msg.textContent = '';
-    $$('#tplTabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tpl === k)));
-    box.innerHTML = `<span class="subj">Subject: ${html(TPL[k].subj)}</span>${html(TPL[k].text)}`;
-  }
-  $$('#tplTabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.tpl)));
-  $('#tplCopy').addEventListener('click', () => {
-    const t = `Subject: ${TPL[curT].subj}\n\n${plain(TPL[curT].text)}`;
-    const done = () => { msg.textContent = 'Copied! Paste it into Gmail with ⌘ V.'; };
-    if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, () => { msg.textContent = 'Select the text and press ⌘ C.'; });
-    else msg.textContent = 'Select the text and press ⌘ C.';
-  });
-  show('homework');
-})();
-
-/* ================= compose window (live) ================= */
-const listOf = s => s.split(/[,;]+/).map(x => x.trim()).filter(Boolean);
-function Compose(host, o = {}){
-  const id = o.id || 'c' + Math.random().toString(36).slice(2, 7);
-  const tb = (cmd, label, inner) => `<button type="button" class="tb" data-cmd="${cmd}" title="${label}" aria-label="${label}">${inner}</button>`;
-  host.innerHTML = `<div class="cmp">
-    <div class="cmp-head"><span>${esc(o.title || 'New Message')}</span><span class="cmp-win" aria-hidden="true">_ ⤢ ✕</span></div>
-    ${o.bodyOnly ? '' : `
-    <div class="cmp-field"><label for="${id}-to">To</label><input id="${id}-to" class="f-to" autocomplete="off" spellcheck="false"><button type="button" class="ccbtn" data-show="cc">Cc</button><button type="button" class="ccbtn" data-show="bcc">Bcc</button></div>
-    <div class="cmp-field" data-row="cc" hidden><label for="${id}-cc">Cc</label><input id="${id}-cc" class="f-cc" autocomplete="off" spellcheck="false"></div>
-    <div class="cmp-field" data-row="bcc" hidden><label for="${id}-bcc">Bcc</label><input id="${id}-bcc" class="f-bcc" autocomplete="off" spellcheck="false"></div>
-    <div class="cmp-field"><input class="f-subj" placeholder="Subject" aria-label="Subject" autocomplete="off"></div>`}
-    <div class="cmp-body" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Message text" data-ph="${esc(o.ph || 'Write your email here…')}"></div>
-    <div class="cmp-tools" role="toolbar" aria-label="Formatting">
-      ${tb('undo', 'Undo (⌘Z)', IC.undo)}${tb('redo', 'Redo (⌘Y)', IC.redo)}<span class="tsep"></span>
-      ${tb('bold', 'Bold (⌘B)', 'B')}${tb('italic', 'Italic (⌘I)', '<i>I</i>')}${tb('underline', 'Underline (⌘U)', '<u>U</u>')}<span class="tsep"></span>
-      ${tb('link', 'Insert link (⌘K)', IC.link)}<span class="tsep"></span>
-      ${tb('insertOrderedList', 'Numbered list (⌘⇧7)', IC.ol)}${tb('insertUnorderedList', 'Bulleted list (⌘⇧8)', IC.ul)}<span class="tsep"></span>
-      ${tb('removeFormat', 'Remove formatting (⌘\\)', IC.clear)}
-    </div>
-    <div class="cmp-foot">${o.bodyOnly ? '' : '<button type="button" class="cmp-send" title="Send (⌘↵)">Send</button>'}
-      ${o.docs ? tb('drive', 'Insert files using Google Drive', IC.drive) : ''}<span class="grow"></span>${tb('discard', 'Discard draft: start over', IC.trash)}</div>
-    <form class="linkdlg" hidden><b>Edit link</b>
-      <label>Text to display<input name="text" autocomplete="off"></label>
-      <label>Web address (URL)<input name="url" autocomplete="off" spellcheck="false" placeholder="https://docs.google.com/…"></label>
-      <div class="row"><button type="submit" class="btn primary small">OK</button><button type="button" class="btn small" data-cancel>Cancel</button></div></form>
-    <div class="drivepick" hidden><b>Insert files using Google Drive</b><span class="muted" style="font-size:.85rem">My Drive</span>
-      ${(o.docs || []).map((d, i) => `<button type="button" class="doc" data-i="${i}"><span class="doc-ic ${d.kind || ''}"></span>${esc(d.title)}</button>`).join('')}
-      <div class="row"><button type="button" class="btn small" data-cancel>Cancel</button></div></div>
-    <div class="sentbox" hidden>${IC.env}<b>Message sent</b><span class="muted">Your email passed every check.</span><button type="button" class="btn small" data-undo>Undo</button></div>
-  </div>`;
-  const C = $('.cmp', host), body = $('.cmp-body', C);
-  const F = { to:$('.f-to', C), cc:$('.f-cc', C), bcc:$('.f-bcc', C), subj:$('.f-subj', C) };
-  const dlg = $('.linkdlg', C), pick = $('.drivepick', C), sent = $('.sentbox', C);
-  const key = o.id ? 'gm10-draft-' + o.id : null;
-  let saved = null;
-  const exec = (c, v) => { body.focus(); document.execCommand(c, false, v == null ? null : v); refresh(); save(); };
-  function inBody(){ const s = getSelection(); return s.rangeCount && body.contains(s.getRangeAt(0).commonAncestorContainer); }
-  function refresh(){
-    if (!inBody()) return;
-    $$('.tb[data-cmd]', C).forEach(b => { const c = b.dataset.cmd; if (['bold','italic','underline','insertOrderedList','insertUnorderedList'].includes(c)) { let on = false; try { on = document.queryCommandState(c); } catch(e){} b.classList.toggle('on', on); } });
-  }
-  function save(){
-    if (!key) return;
-    store.set(key, JSON.stringify({ to:F.to ? F.to.value : '', cc:F.cc ? F.cc.value : '', bcc:F.bcc ? F.bcc.value : '', subj:F.subj ? F.subj.value : '', html:body.innerHTML }));
-  }
-  function load(d){
-    if (F.to) { F.to.value = d.to || ''; F.cc.value = d.cc || ''; F.bcc.value = d.bcc || ''; F.subj.value = d.subj || '';
-      $('[data-row=cc]', C).hidden = !F.cc.value; $('[data-row=bcc]', C).hidden = !F.bcc.value; }
-    body.innerHTML = d.html || '';
-  }
-  function openLink(){
-    const s = getSelection();
-    saved = inBody() ? s.getRangeAt(0).cloneRange() : null;
-    let a = null;
-    if (saved) { let n = saved.commonAncestorContainer; if (n.nodeType === 3) n = n.parentElement; a = n.closest('a'); if (a && !body.contains(a)) a = null; }
-    if (a) { saved = document.createRange(); saved.selectNodeContents(a); }
-    dlg.elements.text.value = a ? a.textContent : (saved ? saved.toString() : '');
-    dlg.elements.url.value = a ? a.getAttribute('href') : '';
-    dlg.hidden = false; (dlg.elements.text.value ? dlg.elements.url : dlg.elements.text).focus();
-  }
-  function restore(){ body.focus(); const s = getSelection(); s.removeAllRanges(); if (saved) s.addRange(saved); else { const r = document.createRange(); r.selectNodeContents(body); r.collapse(false); s.addRange(r); } }
-  function insertLink(text, url){
-    restore();
-    let a = null; if (saved) { let n = saved.commonAncestorContainer; if (n.nodeType === 3) n = n.parentElement; a = n.closest('a'); if (a && !body.contains(a)) a = null; }
-    if (a) { a.setAttribute('href', url); a.textContent = text; }
-    else if (saved && !saved.collapsed && saved.toString() === text) document.execCommand('createLink', false, url);
-    else document.execCommand('insertHTML', false, `<a href="${esc(url)}">${esc(text)}</a>` + (saved && !saved.collapsed ? '' : '&nbsp;'));
-    saved = null; refresh(); save();
-  }
-  dlg.addEventListener('submit', e => {
-    e.preventDefault();
-    let url = dlg.elements.url.value.trim(); const text = dlg.elements.text.value.trim() || url;
-    if (!url) { dlg.elements.url.focus(); return; }
-    if (!/^[a-z]+:\/\//i.test(url)) url = 'https://' + url;
-    dlg.hidden = true; insertLink(text, url);
-  });
-  $$('[data-cancel]', C).forEach(b => b.addEventListener('click', () => { dlg.hidden = true; pick.hidden = true; restore(); }));
-  pick.addEventListener('click', e => { const b = e.target.closest('.doc'); if (!b) return; const d = o.docs[+b.dataset.i]; pick.hidden = true; insertLink(d.title, d.url); });
-  $('.cmp-tools', C).addEventListener('mousedown', e => { if (e.target.closest('.tb')) e.preventDefault(); });
-  $('.cmp-foot', C).addEventListener('mousedown', e => { if (e.target.closest('.tb')) e.preventDefault(); });
-  C.addEventListener('click', e => {
-    const b = e.target.closest('.tb[data-cmd], .ccbtn, .cmp-send, [data-undo]'); if (!b) return;
-    if (b.classList.contains('ccbtn')) { const r = $(`[data-row=${b.dataset.show}]`, C); r.hidden = false; $('input', r).focus(); return; }
-    if (b.classList.contains('cmp-send')) { doSend(); return; }
-    if (b.hasAttribute('data-undo')) { sent.hidden = true; return; }
-    const c = b.dataset.cmd;
-    if (c === 'link') openLink();
-    else if (c === 'drive') { saved = inBody() ? getSelection().getRangeAt(0).cloneRange() : null; pick.hidden = false; }
-    else if (c === 'discard') { if (confirm('Delete this draft and start again?')) api.reset(); }
-    else exec(c);
-  });
-  body.addEventListener('keydown', e => {
-    if (!(e.metaKey || e.ctrlKey)) return;
-    const k = e.code;
-    const map = { KeyB:'bold', KeyI:'italic', KeyU:'underline', Backslash:'removeFormat', KeyY:'redo' };
-    if (map[k] && !e.shiftKey) { e.preventDefault(); exec(map[k]); }
-    else if (k === 'KeyK') { e.preventDefault(); openLink(); }
-    else if (e.shiftKey && k === 'Digit7') { e.preventDefault(); exec('insertOrderedList'); }
-    else if (e.shiftKey && k === 'Digit8') { e.preventDefault(); exec('insertUnorderedList'); }
-    else if (k === 'Enter') { e.preventDefault(); doSend(); }
-  });
-  C.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.code === 'Enter' && e.target.matches('input')) { e.preventDefault(); doSend(); } });
-  body.addEventListener('paste', e => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData('text/plain'); document.execCommand('insertText', false, t); save(); });
-  body.addEventListener('click', e => { if (e.target.closest('a')) e.preventDefault(); });
-  body.addEventListener('input', save);
-  Object.values(F).forEach(f => f && f.addEventListener('input', save));
-  document.addEventListener('selectionchange', refresh);
-  function doSend(){ if (o.onSend) { const ok = o.onSend(api); if (ok) sent.hidden = false; } }
-  const api = {
-    host, body, C,
-    state(){ return { to:listOf(F.to ? F.to.value : ''), cc:listOf(F.cc ? F.cc.value : ''), bcc:listOf(F.bcc ? F.bcc.value : ''), subject:F.subj ? F.subj.value.trim() : '' }; },
-    reset(){ load({ to:o.to, cc:o.cc, subj:o.subj, html:o.body || '' }); sent.hidden = true; dlg.hidden = true; pick.hidden = true; if (key) store.del(key); },
-    send: doSend
-  };
-  let d = null; if (key) { try { d = JSON.parse(store.get(key) || 'null'); } catch(e){} }
-  load(d || { to:o.to, cc:o.cc, subj:o.subj, html:o.body || '' });
-  return api;
-}
-Compose($('#fmtSandbox'), { bodyOnly:true, title:'Try formatting here',
-  body:'<div>Hello everyone,</div><div><br></div><div>The class meeting is on Friday at 14:00 in room 204.</div><div>Please bring:</div><div>your notebook</div><div>a pen</div><div>your ideas for the school trip</div><div><br></div><div>See you there,</div><div>Daniyar</div>' });
-
 /* ================= checking helpers ================= */
-function bodyLines(body){ return body.innerText.split('\n').map(s => s.replace(/ /g, ' ').trim()).filter(Boolean); }
-function phraseStyle(root, phrase, test){
-  const nodes = []; let s = '';
-  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  while (tw.nextNode()) { nodes.push({ n:tw.currentNode, at:s.length }); s += tw.currentNode.data; }
-  const re = new RegExp(phrase.trim().split(/\s+/).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s\\u00a0]+'), 'i');
-  const m = re.exec(s); if (!m) return null;
-  const a = m.index, b = a + m[0].length;
-  for (const { n, at } of nodes) {
-    const e = at + n.data.length; if (e <= a || at >= b) continue;
-    if (!n.data.slice(Math.max(a, at) - at, Math.min(b, e) - at).trim()) continue;
-    if (!test(n.parentElement)) return false;
-  }
-  return true;
-}
-const isBold = el => { const w = getComputedStyle(el).fontWeight; return w === 'bold' || +w >= 600; };
-const linksIn = body => $$('a[href]', body).map(a => ({ href:a.getAttribute('href') || '', text:a.textContent.replace(/ /g, ' ').trim() }));
-const GREET = /^(dear|hello|good (morning|afternoon|evening))\b/i;
-const CLOSE = /(best regards|kind regards|regards|sincerely|thank you|thanks)/i;
-const SLANG = /\b(u|ur|pls|plz|thx|thnx|bro|yo|wanna|gonna|hey)\b/i;
 function capsWord(t){ const m = t.match(/\b[A-Z]{4,}\b/g); return m ? m[0] : null; }
-function addrRes(label, list, want){
-  if (!list.length) return { label, ok:false, msg:'This field is empty.' };
-  const bad = list.find(a => !checkAddr(a).ok); if (bad) return { label, ok:false, msg:`“${bad}”: ${checkAddr(bad).why}` };
-  const low = list.map(a => a.toLowerCase());
-  const miss = want.filter(a => !low.includes(a)); if (miss.length) return { label, ok:false, msg:`Check the address letter by letter. It should be: ${want.join(', ')}` };
-  const extra = low.filter(a => !want.includes(a)); if (extra.length) return { label, ok:false, msg:`Remove ${extra.join(', ')} from here.` };
-  return { label, ok:true };
-}
-function politeRes(api){
-  const all = api.state().subject + '\n' + api.body.innerText;
-  const caps = capsWord(all.replace(/\b(URL|PDF|HTML)\b/g, ''));
-  if (caps) return { label:'Polite: no CAPITALS, no slang', ok:false, msg:`“${caps}” looks like shouting. Write it in normal letters.` };
-  const sl = all.match(SLANG); if (sl) return { label:'Polite: no CAPITALS, no slang', ok:false, msg:`“${sl[0]}” is chat language. Use full, polite words.` };
-  return { label:'Polite: no CAPITALS, no slang', ok:true };
-}
-function greetRes(api, name){
-  const first = bodyLines(api.body)[0] || '';
-  const ok = GREET.test(first) && new RegExp(name, 'i').test(first);
-  return { label:`Greeting with the name: “Dear Mr ${name},”`, ok, msg: !first ? 'The email is empty.' : GREET.test(first) ? `Add the name: Dear Mr ${name},` : `Your first line is “${first.slice(0, 40)}”. Start with “Dear Mr ${name},”.` };
-}
-function closeRes(api){
-  const ls = bodyLines(api.body), last = ls[ls.length - 1] || '';
-  const hasClose = ls.slice(-4).some(l => CLOSE.test(l));
-  if (!hasClose) return { label:'Closing and signature', ok:false, msg:'Before your name, write a closing like “Best regards,”.' };
-  if (!/[a-z]{2,}/i.test(last.replace(CLOSE, ''))) return { label:'Closing and signature', ok:false, msg:'End with your name, for example: Serik Berikov' };
-  return { label:'Closing and signature', ok:true };
-}
-function projBlockRes(api, hrefRe, authors){
-  const ls = bodyLines(api.body);
-  const find = re => ls.find(l => re.test(l));
-  const L = linksIn(api.body).filter(l => hrefRe.test(l.href));
-  const linkLine = find(/^project (documentation|link)\s*:/i);
-  const linkOk = !!linkLine && (hrefRe.test(linkLine) || L.some(l => l.text && linkLine.includes(l.text)));
-  const au = find(/^project authors?\s*:/i);
-  const miss = au ? authors.filter(a => !new RegExp(a.replace(/\s+/g, '\\s+'), 'i').test(au)) : authors;
-  const cl = find(/^class\s*:/i);
-  const clOk = !!cl && /^class\s*:\s*10\s*[-–]?\s*["«“]?a\b/i.test(cl);
-  return [
-    { label:'“Project documentation:” with the link', ok:linkOk, msg: !linkLine ? 'Add a line that starts with “Project documentation:”.' : 'After “Project documentation:” paste the project link (⌘V), or put it on words with ⌘K.' },
-    { label:'“Project authors:” with all full names', ok:!!au && !miss.length, msg: !au ? 'Add a line: Project authors: ' + authors.join(', ') : 'Write the full names: ' + miss.join(', ') },
-    { label:'“Class: 10A”', ok:clOk, msg: !cl ? 'Add a line: Class: 10A' : 'Write the class like this: Class: 10A' }
-  ];
-}
-function linkRes(api, re, label, words){
-  const L = linksIn(api.body).filter(l => re.test(l.href));
-  if (!L.length) {
-    const raw = re.test(api.body.innerText);
-    return { label, ok:false, msg: raw ? `You pasted the address as text. Now select the words “${words}” and press ⌘K (or the link button) to put the link on them.` : 'There is no link yet. Use ⌘K, the link button or the Drive button.' };
-  }
-  if (L.every(l => /^https?:|docs\.google|\.com/i.test(l.text))) return { label, ok:false, msg:`The link shows the long address. Put it on short words like “${words}”.` };
-  return { label, ok:true };
-}
 function showResults(fb, res){
   const all = res.every(r => r.ok);
   fb.innerHTML = `<ul class="results">${res.map(r => `<li class="${r.ok ? 'ok' : 'no'}"><span class="ic">${r.ok ? '✓' : '✗'}</span><span>${esc(r.label)}${!r.ok && r.msg ? `<small>${esc(r.msg)}</small>` : ''}</span></li>`).join('')}</ul>${all ? '<p class="win">Perfect! Task complete.</p>' : ''}`;
   return all;
 }
 
-/* ================= practice tasks ================= */
-const TEACHER = 'askar.teacher@example.com';
-const ESSAY = 'https://docs.google.com/document/d/1Re7NewEnergyKZ10aProject/edit?usp=sharing';
-const SLIDES = 'https://docs.google.com/presentation/d/1CleanCaspian10aGroup/edit?usp=sharing';
-const FORM = 'https://forms.gle/ScienceFair10B';
-const giveLink = (u, label) => `<div class="givelink"><span>${esc(u)}</span><button type="button" class="btn small" data-copy="${esc(u)}">Copy</button></div>`;
-
-const TASKS = [
-  { id:'addr', title:'Fix the addresses', uses:['@', 'domain'],
-    lead:'Your classmates typed their email addresses with mistakes. Fix each one so the email arrives.',
-    steps:['Find the mistake in each address.', 'Type the correct address in the box.', 'Press <b>Check</b>.'],
-    hint:'Look for: a space, a comma, a missing or double @, and a typo in “gmail”.',
-    build(host){
-      const A = [
-        ['arman.s@gmail,com', ['arman.s@gmail.com']],
-        ['dias kim@mail.ru', ['diaskim@mail.ru', 'dias.kim@mail.ru', 'dias_kim@mail.ru', 'dias-kim@mail.ru']],
-        ['marat.b.gmail.com', ['marat.b@gmail.com']],
-        ['timur@@yandex.kz', ['timur@yandex.kz']],
-        ['zhanibek10@gmial.com', ['zhanibek10@gmail.com']]
-      ];
-      host.innerHTML = `<div class="card addrfix">${A.map((a, i) => `<label><span class="orig">${i + 1}. ${esc(a[0])}</span><input data-i="${i}" value="${esc(a[0])}" autocomplete="off" spellcheck="false"></label>`).join('')}</div>`;
-      const ins = $$('input', host);
-      const k = 'gm10-addr';
-      try { const v = JSON.parse(store.get(k) || 'null'); if (v) ins.forEach((x, i) => { if (v[i] != null) x.value = v[i]; }); } catch(e){}
-      ins.forEach(x => x.addEventListener('input', () => { x.classList.remove('good', 'badv'); store.set(k, JSON.stringify(ins.map(y => y.value))); }));
-      return {
-        check(){ return A.map((a, i) => { const v = ins[i].value.trim().toLowerCase(); const ok = a[1].includes(v); ins[i].classList.toggle('good', ok); ins[i].classList.toggle('badv', !ok);
-          const c = checkAddr(v); return { label:`${i + 1}. ${a[0]}`, ok, msg: ok ? '' : (!c.ok ? c.why : (v === a[0] ? 'You did not change it yet.' : 'This is a correct address, but not this person’s. Change only the mistake.')) }; }); },
-        reset(){ ins.forEach((x, i) => { x.value = A[i][0]; x.classList.remove('good', 'badv'); }); store.del(k); }
-      };
-    } },
-  { id:'order', title:'Put the email in order', uses:['structure'],
-    lead:'Build the email to the teacher. Click the parts in the correct order, from the top to the bottom.',
-    steps:['Click a part to add it to the email.', 'Click a part in the email to take it back.', 'Press <b>Check</b>.'],
-    hint:'Subject → greeting → why you write → project name and link → authors and class → closing → name.',
-    build(host){
-      const P = [
-        ['subj', 'Subject: Project – Renewable energy in Kazakhstan, 10A'],
-        ['greet', 'Dear Mr Askar,'],
-        ['open', 'I hope you are well. I am writing to send you our project.'],
-        ['main', 'Project name: Renewable energy in Kazakhstan · Project documentation: docs.google.com/document/d/1AbC…'],
-        ['link', 'Project authors: Serik Berikov, Arman Maksatov · Class: 10A'],
-        ['close', 'Thank you for your time. Best regards,'],
-        ['sig', 'Serik Berikov']
-      ];
-      const mix = [4, 1, 6, 2, 0, 5, 3];
-      host.innerHTML = `<div class="order"><p class="eyebrow">Parts</p><div class="pool"></div><p class="eyebrow">Your email</p><div class="built"></div></div>`;
-      const pool = $('.pool', host), built = $('.built', host);
-      let seq = [];
-      const k = 'gm10-order2';
-      try { const v = JSON.parse(store.get(k) || 'null'); if (Array.isArray(v)) seq = v.filter(i => i >= 0 && i < 7); } catch(e){}
-      function draw(){
-        pool.innerHTML = mix.filter(i => !seq.includes(i)).map(i => `<button type="button" data-i="${i}">${esc(P[i][1])}</button>`).join('') || '<span class="muted" style="font-size:.9rem">All parts are used.</span>';
-        built.innerHTML = seq.map((i, n) => `<button type="button" data-i="${i}"><span class="n">${n + 1}</span>${esc(P[i][1])}</button>`).join('');
-        store.set(k, JSON.stringify(seq));
-      }
-      pool.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { seq.push(+b.dataset.i); draw(); } });
-      built.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { seq = seq.filter(i => i !== +b.dataset.i); draw(); } });
-      draw();
-      return {
-        check(){
-          const order = seq.map(i => P[i][0]);
-          if (seq.length < 7) return [{ label:'All 7 parts are used', ok:false, msg:`You used ${seq.length} of 7 parts.` }];
-          const want = ['subj', 'greet', 'open', 'main', 'link', 'close', 'sig'];
-          const swapOk = ['subj', 'greet', 'open', 'link', 'main', 'close', 'sig'];
-          const same = a => a.every((x, i) => order[i] === x);
-          const ok = same(want) || same(swapOk);
-          const firstBad = order.findIndex((x, i) => x !== want[i]);
-          return [{ label:'All 7 parts are used', ok:true }, { label:'The order is correct', ok, msg: ok ? '' : `Part ${firstBad + 1} is in the wrong place. Look at the hint.` }];
-        },
-        reset(){ seq = []; draw(); }
-      };
-    } },
-  { id:'share', title:'Open access to your doc', uses:['Share', 'Commenter', 'Copy link'],
-    lead:'<span class="scenario" style="display:block">Your teacher must <b>open</b> your project from the email and <b>write comments</b>, but must <b>not change</b> your text.</span>',
-    steps:['Click <b>Share</b>.', 'Set <b>General access</b> and the <b>role</b>.', 'Click <b>Copy link</b>, then <b>Done</b>.', 'Press <b>Check</b>.'],
-    hint:'“Restricted” means only invited people. Viewer cannot comment, Editor can change the text.',
-    build(host){
-      host.innerHTML = '<div class="docs"></div>';
-      const d = ShareDoc($('.docs', host), { title:'Project – Renewable energy', url:ESSAY });
-      return {
-        check(){
-          const s = d.st;
-          return [
-            { label:'General access: Anyone with the link', ok:s.access === 'anyone', msg:'Now it is “Restricted”: the teacher would see “You need access”.' },
-            { label:'Role: Commenter', ok:s.access === 'anyone' && s.role === 'commenter', msg: s.role === 'editor' ? 'Editor can change your text. Choose a role that can only comment.' : s.role === 'viewer' ? 'Viewer cannot write comments.' : 'First change the general access.' },
-            { label:'Link copied after the settings', ok:!!s.copied && s.copied.access === s.access && s.copied.role === s.role, msg:'Click “Copy link” (after you choose the settings).' }
-          ];
-        },
-        reset(){ d.reset(); }
-      };
-    } },
-  { id:'project', title:'Send your project to the teacher', uses:['To', 'Subject', '⌘B', 'Project documentation'], compose:true,
-    lead:`You are <b>Serik Berikov</b>, 10A. You and <b>Arman Maksatov</b> made a project, <b>Renewable energy in Kazakhstan</b>. Send it to your teacher, Mr Askar (<code>${TEACHER}</code>).`,
-    steps:['<b>To</b>: the teacher’s address. <b>Subject</b>: what and who, with the word “project”.', 'Greeting, then one sentence: why you write.',
-      'The project information, each on its own line:<br><code>Project name:</code> the name in <b>bold</b><br><code>Project documentation:</code> paste this link:' + giveLink(ESSAY) + '<code>Project authors:</code> both full names<br><code>Class:</code> 10A',
-      'Closing, then your name. Press <b>Send</b>.'],
-    hint:'Look at the template “Sending a project” on slide 12. Select the project name and press ⌘B to make it bold.',
-    docs:[{ title:'Project – Renewable energy', url:ESSAY }, { title:'Biology notes', url:'https://docs.google.com/document/d/1BioNotes10a/edit', kind:'other' }],
-    check(api){
-      const s = api.state();
-      const subjOk = s.subject.split(/\s+/).length >= 3 && /project/i.test(s.subject) && !capsWord(s.subject);
-      const b = phraseStyle(api.body, 'Renewable energy in Kazakhstan', isBold);
-      return [
-        addrRes('To: the teacher’s address', s.to, [TEACHER]),
-        { label:'Subject: clear, with “project”', ok:subjOk, msg: !s.subject ? 'The subject is empty.' : !/project/i.test(s.subject) ? 'Say what it is: use the word “project”.' : capsWord(s.subject) ? 'No CAPITALS in the subject.' : 'Make it a bit longer: what + who, like “Project – Renewable energy, 10A”.' },
-        greetRes(api, 'Askar'),
-        { label:'The project name is bold', ok:b === true, msg: b === null ? 'Write the project name: Renewable energy in Kazakhstan.' : 'Select the project name and press ⌘B (or the B button).' },
-        ...projBlockRes(api, /docs\.google\.com\/document\/d\//, ['Serik Berikov', 'Arman Maksatov']),
-        closeRes(api),
-        politeRes(api)
-      ];
-    } },
-  { id:'announce', title:'Format an announcement', uses:['⌘B', 'bulleted list', 'link'], compose:true,
-    lead:'You are the class president of 10B. The text is ready but hard to read. Format it and send it to the class address.',
-    steps:['<b>To</b>: <code>class10b@example.com</code>. <b>Subject</b>: with the words “science fair”.', 'Make “<b>Friday at 15:00</b>” bold.', 'Make the three things to bring a <b>bulleted list</b> (<kbd>⌘ ⇧ 8</kbd>).', 'Put a link on the words “Google Form”:<br>' + giveLink(FORM), 'Press <b>Send</b>.'],
-    hint:'Select all three lines (poster, laptop, speech) together, then click the bulleted list button.',
-    to:'', subj:'',
-    body:'<div>Hello everyone,</div><div><br></div><div>The school science fair is on Friday at 15:00 in the assembly hall.</div><div>Please bring:</div><div>your project poster</div><div>a laptop or a tablet</div><div>a short speech (1 minute)</div><div>Please register in this Google Form before Wednesday.</div><div><br></div><div>See you there,</div><div>Daniyar Serikov, 10B</div>',
-    check(api){
-      const s = api.state(), b = api.body;
-      const bold = phraseStyle(b, 'Friday at 15:00', isBold);
-      const lis = $$('ul li', b).map(li => li.textContent.toLowerCase());
-      const listOk = ['poster', 'laptop', 'speech'].every(w => lis.some(t => t.includes(w)));
-      const ol = $$('ol li', b).length;
-      const L = linksIn(b).filter(l => /forms\.gle|docs\.google\.com\/forms/.test(l.href));
-      return [
-        addrRes('To: class10b@example.com', s.to, ['class10b@example.com']),
-        { label:'Subject with “science fair”', ok:/science fair/i.test(s.subject) && !capsWord(s.subject), msg: s.subject ? 'Use the words “science fair” (no capitals).' : 'The subject is empty.' },
-        { label:'“Friday at 15:00” is bold', ok:bold === true, msg: bold === null ? 'Do not delete “Friday at 15:00”.' : 'Select “Friday at 15:00” and press ⌘B.' },
-        { label:'The three things are a bulleted list', ok:listOk, msg: ol && !listOk ? 'You made a numbered list. These things have no order: use the bulleted list.' : 'Select the lines with poster, laptop and speech, then press ⌘⇧8.' },
-        { label:'“Google Form” is a link to the form', ok:L.length > 0 && L.some(l => /form/i.test(l.text)), msg: L.length ? 'Put the link on the words “Google Form”.' : 'Select “Google Form” and press ⌘K. Paste the form link.' }
-      ];
-    } },
-  { id:'group', title:'Group project email', uses:['Cc', 'numbered list', 'Slides link'], compose:true,
-    lead:`You are <b>Serik Berikov</b>, 10A. Your group (Serik Berikov, Dias Nurlanov, Marat Kairatov) made a presentation, “Clean Caspian Sea”. Send it to Mr Askar. Dias and Marat must get a copy.`,
-    steps:[`<b>To</b>: <code>${TEACHER}</code>. <b>Cc</b>: <code>dias.n@example.com</code>, <code>marat.k@example.com</code>.`, '<b>Subject</b> with the words “group project”.', 'Greeting, then the project information, each on its own line:<br><code>Project name:</code> Clean Caspian Sea<br><code>Project documentation:</code> paste this link:' + giveLink(SLIDES) + '<code>Project authors:</code> all three full names<br><code>Class:</code> 10A', 'Who did what as a <b>numbered list</b> (3 people).', 'Closing and your name. Press <b>Send</b>.'],
-    hint:'Click “Cc” at the right of the To field to open the Cc line. Separate two addresses with a comma.',
-    docs:[{ title:'Group project – Clean Caspian Sea', url:SLIDES, kind:'slides' }, { title:'Project – Renewable energy', url:ESSAY }],
-    check(api){
-      const s = api.state();
-      const mates = ['dias.n@example.com', 'marat.k@example.com'];
-      const inTo = s.to.map(a => a.toLowerCase()).filter(a => mates.includes(a));
-      const olN = $$('ol li', api.body).filter(li => li.textContent.trim()).length;
-      return [
-        inTo.length ? { label:'To: only the teacher', ok:false, msg:'Your teammates go in Cc, not in To. To is for the main person.' } : addrRes('To: only the teacher', s.to, [TEACHER]),
-        addrRes('Cc: both teammates', s.cc, mates),
-        { label:'Subject with “group project”', ok:/group project/i.test(s.subject) && !capsWord(s.subject), msg: s.subject ? 'Use the words “group project”.' : 'The subject is empty.' },
-        greetRes(api, 'Askar'),
-        { label:'Who did what: numbered list, 3 people', ok:olN >= 3, msg: $$('ul li', api.body).length ? 'You made a bulleted list. Use a numbered list (⌘⇧7).' : 'Write three lines like “Dias – research”, select them and press ⌘⇧7.' },
-        ...projBlockRes(api, /docs\.google\.com\/presentation\/d\//, ['Serik Berikov', 'Dias Nurlanov', 'Marat Kairatov']),
-        closeRes(api),
-        politeRes(api)
-      ];
-    } },
-  { id:'real', title:'Send it for real in Gmail', uses:['real Gmail', 'Project documentation', 'Class'], real:true,
+const REAL = { id:'real', title:'Send it for real in Gmail', uses:['real Gmail', 'Project documentation', 'Class'], real:true,
     lead:'Now a real email. Send the link to your <b>project documentation</b> to your teacher. The page checks the format, then opens Gmail with the email ready.',
     steps:['Make your project documentation in Google Docs. Click <b>Share</b> → <b>Anyone with the link</b> → <b>Commenter</b> → <b>Copy link</b>.',
       'Fill in the form. Paste the link with <kbd>⌘ V</kbd>.',
@@ -1894,31 +1020,26 @@ ${v('me') || '[Your name]'}`;
       };
       draw();
       return api;
-    } }
-];
+    } };
 
-/* build task slides */
-const summary = $('#summary'), taskList = $('#tasklist');
-const doneKey = t => 'gm10-done-' + t.id;
-function drawTaskList(){
-  taskList.innerHTML = TASKS.map((t, n) => `<li><button type="button" data-n="${n}"><span>${n + 1}. ${esc(t.title)}</span><span class="chips">${store.get(doneKey(t)) ? '<span class="done-mark">✓ done</span>' : t.uses.map(u => `<span class="chip">${esc(u)}</span>`).join('')}</span></button></li>`).join('');
-}
-TASKS.forEach((t, n) => {
+/* ================= the real task slide ================= */
+(() => {
+  const t = REAL, deck = $('#deck');
   const sec = document.createElement('section');
-  sec.className = 'slide task'; sec.dataset.title = t.title; sec.dataset.task = t.id;
+  sec.className = 'slide task'; sec.dataset.title = 'Your turn: send it'; sec.dataset.task = t.id;
   sec.innerHTML = `
   <div class="slide-inner">
     <header class="slide-head">
-      <div class="stack" style="gap:10px"><p class="eyebrow">Practice · Task ${n + 1} of ${TASKS.length}</p><h2>${esc(t.title)}</h2></div>
+      <div class="stack" style="gap:10px"><p class="eyebrow">Your turn</p><h2>Send it for real in Gmail</h2></div>
       <div class="chips" aria-label="You will use">${t.uses.map(u => `<span class="chip">${esc(u)}</span>`).join('')}</div>
     </header>
-    <div class="split${t.compose ? ' wide-l' : ''}">
+    <div class="split">
       <div class="stack">
         <p class="lead">${t.lead}</p>
         <ul class="steps">${t.steps.map(s => `<li>${s}</li>`).join('')}</ul>
         <details class="hint"><summary>Need a hint?</summary><p>${t.hint}</p></details>
         <div class="row">
-          <button class="btn primary check" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>${t.compose ? 'Check my email' : 'Check'}</button>
+          <button class="btn primary check" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Check</button>
           <button class="btn reset" type="button">Start over</button>
         </div>
         <div class="feedback" role="status" aria-live="polite"></div>
@@ -1926,36 +1047,11 @@ TASKS.forEach((t, n) => {
       <div class="stack"><div class="task-host"></div></div>
     </div>
   </div>`;
-  summary.before(sec);
-  const host = $('.task-host', sec), fb = $('.feedback', sec);
-  let check, reset;
-  const finish = res => { const all = showResults(fb, res); if (all) { store.set(doneKey(t), '1'); drawTaskList(); } return all; };
-  if (t.compose) {
-    const api = Compose(host, { id:t.id, title:'New Message', to:t.to || '', subj:t.subj || '', body:t.body || '', docs:t.docs, onSend:a => finish(t.check(a)) });
-    check = () => api.send(); reset = () => { api.reset(); fb.innerHTML = ''; };
-  } else {
-    const api = t.build(host);
-    check = () => finish(api.check()); reset = () => { api.reset(); fb.innerHTML = ''; };
-  }
-  $('.check', sec).addEventListener('click', check);
-  $('.reset', sec).addEventListener('click', () => { if (confirm('Start this task again?')) { reset(); store.del(doneKey(t)); drawTaskList(); } });
-  sec.addEventListener('click', e => {
-    const b = e.target.closest('[data-copy]'); if (!b) return;
-    const ok = () => { b.textContent = 'Copied ✓'; setTimeout(() => { b.textContent = 'Copy'; }, 1500); };
-    if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.copy).then(ok, () => {});
-  });
-});
-drawTaskList();
-taskList.addEventListener('click', e => { const b = e.target.closest('button'); if (b) goTo(slides.findIndex(s => s.dataset.task === TASKS[+b.dataset.n].id)); });
-
-/* quiz */
-$$('.q').forEach(q => {
-  $$('.opt', q).forEach(b => b.addEventListener('click', () => {
-    $$('.opt', q).forEach(o => o.classList.remove('wrong'));
-    if (b.hasAttribute('data-right')) { b.classList.add('right'); $('.why', q).hidden = false; }
-    else b.classList.add('wrong');
-  }));
-});
+  deck.appendChild(sec);
+  const fb = $('.feedback', sec), api = t.build($('.task-host', sec));
+  $('.check', sec).addEventListener('click', () => { if (showResults(fb, api.check())) store.set('gm10-done-real', '1'); });
+  $('.reset', sec).addEventListener('click', () => { if (confirm('Start again? The form will be cleared.')) { api.reset(); fb.innerHTML = ''; store.del('gm10-done-real'); } });
+})();
 
 /* ================= navigation ================= */
 const slides = [...document.querySelectorAll('.slide')];
@@ -1966,9 +1062,8 @@ function enter(sec){
   if (sec.querySelector('#hero')) hero.start();
   if (sec.querySelector('#gmDemo')) walk.start();
   if (sec.querySelector('#shareDemo')) shareDemo.start();
-  if (sec.querySelector('#linkDemo')) linkDemo.start();
 }
-function leave(){ hero.stop(); walk.stop(); shareDemo.stop(); linkDemo.stop(); }
+function leave(){ hero.stop(); walk.stop(); shareDemo.stop(); }
 function goTo(n, fromHash){
   n = Math.max(0, Math.min(slides.length - 1, n));
   if (n === cur) return;
@@ -2009,8 +1104,7 @@ deck.addEventListener('touchend', e => {
 
 goTo(fromLocation(), true);
 })();
-</script>
-<script>
+</script><script>
 (function(){
   var KEY = 'bilim-theme', order = ['auto', 'light', 'dark'];
   var s = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
