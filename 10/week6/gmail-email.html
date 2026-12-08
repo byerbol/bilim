@@ -494,6 +494,16 @@ table.phr{border-collapse:collapse; width:100%; min-width:560px}
   .parts button{grid-template-columns:minmax(0,1fr); gap:2px}
 }
 @media (prefers-reduced-motion:reduce){ .cursor,.mini-cmp,.toast{transition:none} }
+
+/* real Gmail task */
+.realform{display:grid; gap:10px}
+.realform label{display:grid; gap:4px; font-size:.88rem; color:var(--muted)}
+.realform input:not([type=checkbox]),.realform select{font:400 .98rem var(--body); padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--paper); color:var(--ink); min-width:0}
+.row2{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:10px}
+label.chk{display:flex; gap:10px; align-items:flex-start; color:var(--ink); font-size:.95rem; cursor:pointer}
+label.chk input{width:18px; height:18px; margin-top:3px; accent-color:var(--accent); flex:none}
+.btn[aria-disabled="true"]{opacity:.5}
+.sentchk{padding:10px 12px; border:1px dashed var(--line); border-radius:10px}
 </style>
 </head>
 <body>
@@ -547,7 +557,7 @@ table.phr{border-collapse:collapse; width:100%; min-width:560px}
           <div data-zone="body">
             <p>Dear Mr Askar,</p><br>
             <p>I am writing to send you our project for the informatics lesson.</p><br>
-            <p>Project name: <b>Renewable energy in Kazakhstan</b><br>Project link: <a class="lnk" data-zone="link">https://docs.google.com/document/d/1AbC…</a><br>Project authors: Serik Berikov, Arman Maksatov<br>Class: 10A</p><br>
+            <p>Project name: <b>Renewable energy in Kazakhstan</b><br>Project documentation: <a class="lnk" data-zone="link">https://docs.google.com/document/d/1AbC…</a><br>Project authors: Serik Berikov, Arman Maksatov<br>Class: 10A</p><br>
             <p>Thank you for your time.</p>
           </div><br>
           <div data-zone="sig"><p>Best regards,<br>Serik Berikov</p></div>
@@ -638,7 +648,7 @@ table.phr{border-collapse:collapse; width:100%; min-width:560px}
       <div class="k-subj"><span class="tag">Subject</span><p class="txt"><b>Project – Renewable energy in Kazakhstan, 10A</b><span class="note2">What and who. The teacher understands it before opening the email.</span></p></div>
       <div class="k-greet"><span class="tag">Greeting</span><p class="txt">Dear Mr Askar,<span class="note2">Dear + name + comma. Then an empty line.</span></p></div>
       <div class="k-open"><span class="tag">Opening</span><p class="txt">I hope you are well. I am writing to send you our project for the informatics lesson.<span class="note2">Why are you writing? Say it in the first sentence.</span></p></div>
-      <div class="k-main"><span class="tag">Project info</span><p class="txt">Project name: <b>Renewable energy in Kazakhstan</b><br>Project link: <span class="lnk">https://docs.google.com/document/d/1AbC…/edit?usp=sharing</span><br>Project authors: Serik Berikov, Arman Maksatov<br>Class: 10A<span class="note2">Each on its own line, so the teacher finds everything at once. Open the access to the link first.</span></p></div>
+      <div class="k-main"><span class="tag">Project info</span><p class="txt">Project name: <b>Renewable energy in Kazakhstan</b><br>Project documentation: <span class="lnk">https://docs.google.com/document/d/1AbC…/edit?usp=sharing</span><br>Project authors: Serik Berikov, Arman Maksatov<br>Class: 10A<span class="note2">Each on its own line, so the teacher finds everything at once. Open the access to the link first.</span></p></div>
       <div class="k-close"><span class="tag">Closing</span><p class="txt">Thank you for your time. I look forward to your feedback.<br>Best regards,<span class="note2">A polite last sentence and a sign-off with a comma.</span></p></div>
       <div class="k-sig"><span class="tag">Signature</span><p class="txt">Serik Berikov<span class="note2">Your full name, so the teacher knows who is writing.</span></p></div>
     </div>
@@ -747,7 +757,7 @@ table.phr{border-collapse:collapse; width:100%; min-width:560px}
       <h2>Three ways to put the link in your email</h2>
     </header>
     <div class="ways">
-      <div class="card"><span class="num">1</span><b>Paste the link</b><small>After “Project link:” press <kbd>⌘ V</kbd>. Gmail makes it clickable. Simple and clear.</small></div>
+      <div class="card"><span class="num">1</span><b>Paste the link</b><small>After “Project documentation:” press <kbd>⌘ V</kbd>. Gmail makes it clickable. Simple and clear.</small></div>
       <div class="card"><span class="num">2</span><b>Link on words</b><small>Write “my project”, select it, press <kbd>⌘ K</kbd> and paste the link. Short and neat.</small></div>
       <div class="card"><span class="num">3</span><b>Google Drive button</b><small>Click the Drive icon at the bottom of the window, choose your file, then <b>Insert</b> as <b>Drive link</b>.</small></div>
     </div>
@@ -924,18 +934,19 @@ Timur Bekov, 10B</div>
   <div class="slide-inner">
     <header class="slide-head">
       <p class="eyebrow">Practice</p>
-      <h2>Your turn: six tasks</h2>
+      <h2>Your turn: seven tasks</h2>
     </header>
     <div class="split">
       <div class="stack">
         <ol class="howto">
           <li><span>The tasks use a practice email window. It works like Gmail, but nothing is really sent.</span></li>
-          <li><span>The practice addresses end with <code>@example.com</code>. Nobody gets these emails.</span></li>
+          <li><span>Tasks 1–6 use practice addresses that end with <code>@example.com</code>. Nobody gets these emails.</span></li>
+          <li><span><b>Task 7 is real:</b> you send your project documentation to your teacher in Gmail.</span></li>
           <li><span>Press <b>Send</b> or <b>Check</b>. The page checks your email and tells you what to fix.</span></li>
         </ol>
         <div class="mission">
           <p class="eyebrow">Real mission</p>
-          <p><b>After the tasks, do it for real:</b> make a Google Doc with your project, open the access, and email the link to your teacher in Gmail. Use the template “Sending a project”. Your teacher will tell you the address.</p>
+          <p><b>Task 7, for real:</b> make a Google Doc with your project documentation and open the access. Task 7 checks your email and opens it in Gmail, ready to send. Your teacher will tell you the address.</p>
           <div class="row">
             <a class="btn primary small" href="https://docs.new" target="_blank" rel="noopener">New Google Doc</a>
             <a class="btn small" href="https://mail.google.com/mail/?view=cm&amp;fs=1" target="_blank" rel="noopener">Open Gmail: new email</a>
@@ -972,7 +983,7 @@ Timur Bekov, 10B</div>
               <tr><td><code>To · Cc · Bcc</code></td><td>main person · also knows · hidden copy</td></tr>
               <tr><td><code>Subject</code></td><td>what + who: “Project – Renewable energy, 10A”</td></tr>
               <tr><td><code>Body</code></td><td>greeting · opening · project info · closing · name</td></tr>
-              <tr><td><code>Project info</code></td><td>Project name · Project link · Project authors · Class</td></tr>
+              <tr><td><code>Project info</code></td><td>Project name · Project documentation · Project authors · Class</td></tr>
               <tr><td><code>⌘ B · ⌘ I · ⌘ K</code></td><td>bold · italic · link</td></tr>
               <tr><td><code>⌘ ⇧ 7 · ⌘ ⇧ 8</code></td><td>numbered list · bulleted list</td></tr>
               <tr><td><code>Share</code></td><td>Anyone with the link → role → Copy link</td></tr>
@@ -1116,9 +1127,9 @@ const hero = (() => {
       await w(500); cmp.classList.remove('closed'); await w(500);
       await typeText(to, 'askar.teacher@example.com', w, 30);
       await typeText(subj, 'Project – Renewable energy, 10A', w, 30);
-      for (const line of ['Dear Mr Askar,', 'Project link: ', 'Project authors: Serik Berikov, Arman Maksatov', 'Class: 10A', 'Best regards,', 'Serik Berikov']) {
+      for (const line of ['Dear Mr Askar,', 'Project documentation: ', 'Project authors: Serik Berikov, Arman Maksatov', 'Class: 10A', 'Best regards,', 'Serik Berikov']) {
         const p = document.createElement('p'); body.appendChild(p); await typeText(p, line, w, 25);
-        if (line.startsWith('Project link')) { const a = document.createElement('span'); a.className = 'lnk'; p.appendChild(a); await typeText(a, 'docs.google.com/document/d/1AbC…', w, 25); }
+        if (line.startsWith('Project documentation')) { const a = document.createElement('span'); a.className = 'lnk'; p.appendChild(a); await typeText(a, 'docs.google.com/document/d/1AbC…', w, 25); }
       }
       await w(700); cmp.classList.add('fly'); await w(450); toast.classList.add('show');
       await w(2600, true);
@@ -1200,7 +1211,7 @@ const walk = (() => {
     mark(steps, 4); await moveTo(app, cur, body, w, .4, .2); await click(cur, w);
     await typeText(line(), 'Dear Mr Askar,', w, 26);
     const l2 = line(); await typeText(span(l2), 'Project name: ', w, 26); const title = span(l2); await typeText(title, 'Renewable energy', w, 26);
-    const l3 = line(); await typeText(span(l3), 'Project link: ', w, 26); const lk = span(l3); await typeText(lk, 'my project', w, 26);
+    const l3 = line(); await typeText(span(l3), 'Project documentation: ', w, 26); const lk = span(l3); await typeText(lk, 'my project', w, 26);
     await typeText(line(), 'Project authors: Serik Berikov, Arman Maksatov', w, 20); await typeText(line(), 'Class: 10A', w, 26);
     await typeText(line(), 'Best regards,', w, 26); await typeText(line(), 'Serik Berikov', w, 26); await w(400);
     mark(steps, 5); title.classList.add('sel'); await w(500); await moveTo(app, cur, bB, w); await click(cur, w); bB.classList.add('on'); title.style.fontWeight = '700'; await w(600); title.classList.remove('sel'); bB.classList.remove('on'); await w(300);
@@ -1306,7 +1317,7 @@ const linkDemo = (() => {
   cur.style.display = 'none';
   const R = runner();
   async function play(w){
-    body.innerHTML = '<p>Dear Mr Askar,</p><p>Project link: <span class="w">my project</span></p><p>Project authors: Serik Berikov, Arman Maksatov</p><p>Class: 10A</p>';
+    body.innerHTML = '<p>Dear Mr Askar,</p><p>Project documentation: <span class="w">my project</span></p><p>Project authors: Serik Berikov, Arman Maksatov</p><p>Class: 10A</p>';
     const word = $('.w', body); lp.hidden = true; lpU.textContent = ''; key.classList.remove('show');
     await w(900); word.classList.add('sel'); await w(700);
     key.classList.add('show'); await w(900); key.classList.remove('show'); lp.hidden = false;
@@ -1348,7 +1359,7 @@ const TPL = {
 I hope you are well. I am writing to send you our project for the [informatics] lesson.
 
 Project name: [Project name]
-Project link: {link:[paste the link]}
+Project documentation: {link:[paste the link]}
 Project authors: [Name Surname], [Name Surname]
 Class: [10A]
 
@@ -1374,7 +1385,7 @@ Class: [10A]` },
 I am sorry that I could not send my project on time. I was ill on [Monday].
 
 Project name: [Project name]
-Project link: {link:[paste the link]}
+Project documentation: {link:[paste the link]}
 Project authors: [Name Surname]
 Class: [10A]
 
@@ -1389,7 +1400,7 @@ Best regards,
 We are sending you our group project.
 
 Project name: [Project name]
-Project link: {link:[paste the link]}
+Project documentation: {link:[paste the link]}
 Project authors: [Name Surname], [Name Surname], [Name Surname]
 Class: [10A]
 
@@ -1599,14 +1610,14 @@ function projBlockRes(api, hrefRe, authors){
   const ls = bodyLines(api.body);
   const find = re => ls.find(l => re.test(l));
   const L = linksIn(api.body).filter(l => hrefRe.test(l.href));
-  const linkLine = find(/^project link\s*:/i);
+  const linkLine = find(/^project (documentation|link)\s*:/i);
   const linkOk = !!linkLine && (hrefRe.test(linkLine) || L.some(l => l.text && linkLine.includes(l.text)));
   const au = find(/^project authors?\s*:/i);
   const miss = au ? authors.filter(a => !new RegExp(a.replace(/\s+/g, '\\s+'), 'i').test(au)) : authors;
   const cl = find(/^class\s*:/i);
   const clOk = !!cl && /^class\s*:\s*10\s*[-–]?\s*["«“]?a\b/i.test(cl);
   return [
-    { label:'“Project link:” with the link', ok:linkOk, msg: !linkLine ? 'Add a line that starts with “Project link:”.' : 'After “Project link:” paste the project link (⌘V), or put it on words with ⌘K.' },
+    { label:'“Project documentation:” with the link', ok:linkOk, msg: !linkLine ? 'Add a line that starts with “Project documentation:”.' : 'After “Project documentation:” paste the project link (⌘V), or put it on words with ⌘K.' },
     { label:'“Project authors:” with all full names', ok:!!au && !miss.length, msg: !au ? 'Add a line: Project authors: ' + authors.join(', ') : 'Write the full names: ' + miss.join(', ') },
     { label:'“Class: 10A”', ok:clOk, msg: !cl ? 'Add a line: Class: 10A' : 'Write the class like this: Class: 10A' }
   ];
@@ -1666,7 +1677,7 @@ const TASKS = [
         ['subj', 'Subject: Project – Renewable energy in Kazakhstan, 10A'],
         ['greet', 'Dear Mr Askar,'],
         ['open', 'I hope you are well. I am writing to send you our project.'],
-        ['main', 'Project name: Renewable energy in Kazakhstan · Project link: docs.google.com/document/d/1AbC…'],
+        ['main', 'Project name: Renewable energy in Kazakhstan · Project documentation: docs.google.com/document/d/1AbC…'],
         ['link', 'Project authors: Serik Berikov, Arman Maksatov · Class: 10A'],
         ['close', 'Thank you for your time. Best regards,'],
         ['sig', 'Serik Berikov']
@@ -1718,10 +1729,10 @@ const TASKS = [
         reset(){ d.reset(); }
       };
     } },
-  { id:'project', title:'Send your project to the teacher', uses:['To', 'Subject', '⌘B', 'Project link'], compose:true,
+  { id:'project', title:'Send your project to the teacher', uses:['To', 'Subject', '⌘B', 'Project documentation'], compose:true,
     lead:`You are <b>Serik Berikov</b>, 10A. You and <b>Arman Maksatov</b> made a project, <b>Renewable energy in Kazakhstan</b>. Send it to your teacher, Mr Askar (<code>${TEACHER}</code>).`,
     steps:['<b>To</b>: the teacher’s address. <b>Subject</b>: what and who, with the word “project”.', 'Greeting, then one sentence: why you write.',
-      'The project information, each on its own line:<br><code>Project name:</code> the name in <b>bold</b><br><code>Project link:</code> paste this link:' + giveLink(ESSAY) + '<code>Project authors:</code> both full names<br><code>Class:</code> 10A',
+      'The project information, each on its own line:<br><code>Project name:</code> the name in <b>bold</b><br><code>Project documentation:</code> paste this link:' + giveLink(ESSAY) + '<code>Project authors:</code> both full names<br><code>Class:</code> 10A',
       'Closing, then your name. Press <b>Send</b>.'],
     hint:'Look at the template “Sending a project” on slide 12. Select the project name and press ⌘B to make it bold.',
     docs:[{ title:'Project – Renewable energy', url:ESSAY }, { title:'Biology notes', url:'https://docs.google.com/document/d/1BioNotes10a/edit', kind:'other' }],
@@ -1762,7 +1773,7 @@ const TASKS = [
     } },
   { id:'group', title:'Group project email', uses:['Cc', 'numbered list', 'Slides link'], compose:true,
     lead:`You are <b>Serik Berikov</b>, 10A. Your group (Serik Berikov, Dias Nurlanov, Marat Kairatov) made a presentation, “Clean Caspian Sea”. Send it to Mr Askar. Dias and Marat must get a copy.`,
-    steps:[`<b>To</b>: <code>${TEACHER}</code>. <b>Cc</b>: <code>dias.n@example.com</code>, <code>marat.k@example.com</code>.`, '<b>Subject</b> with the words “group project”.', 'Greeting, then the project information, each on its own line:<br><code>Project name:</code> Clean Caspian Sea<br><code>Project link:</code> paste this link:' + giveLink(SLIDES) + '<code>Project authors:</code> all three full names<br><code>Class:</code> 10A', 'Who did what as a <b>numbered list</b> (3 people).', 'Closing and your name. Press <b>Send</b>.'],
+    steps:[`<b>To</b>: <code>${TEACHER}</code>. <b>Cc</b>: <code>dias.n@example.com</code>, <code>marat.k@example.com</code>.`, '<b>Subject</b> with the words “group project”.', 'Greeting, then the project information, each on its own line:<br><code>Project name:</code> Clean Caspian Sea<br><code>Project documentation:</code> paste this link:' + giveLink(SLIDES) + '<code>Project authors:</code> all three full names<br><code>Class:</code> 10A', 'Who did what as a <b>numbered list</b> (3 people).', 'Closing and your name. Press <b>Send</b>.'],
     hint:'Click “Cc” at the right of the To field to open the Cc line. Separate two addresses with a comma.',
     docs:[{ title:'Group project – Clean Caspian Sea', url:SLIDES, kind:'slides' }, { title:'Project – Renewable energy', url:ESSAY }],
     check(api){
@@ -1780,6 +1791,109 @@ const TASKS = [
         closeRes(api),
         politeRes(api)
       ];
+    } },
+  { id:'real', title:'Send it for real in Gmail', uses:['real Gmail', 'Project documentation', 'Class'], real:true,
+    lead:'Now a real email. Send the link to your <b>project documentation</b> to your teacher. The page checks the format, then opens Gmail with the email ready.',
+    steps:['Make your project documentation in Google Docs. Click <b>Share</b> → <b>Anyone with the link</b> → <b>Commenter</b> → <b>Copy link</b>.',
+      'Fill in the form. Paste the link with <kbd>⌘ V</kbd>.',
+      'Press <b>Check</b>. Fix everything that is red.',
+      'Click <b>Open in Gmail</b>. Check that you are in <b>your own</b> account (top right), read the email again and click <b>Send</b>.',
+      'Tick “I sent it” and press <b>Check</b> again.'],
+    hint:'Authors: full names with capital letters, a comma between them: Serik Berikov, Arman Maksatov. Class: number and letter, like 10A. On a phone, use “Open in mail app” or “Copy the text”.',
+    build(host){
+      const P = new URLSearchParams(location.search);
+      host.innerHTML = `<div class="card realform">
+        <label>Teacher's email<input name="to" type="email" autocomplete="off" spellcheck="false" placeholder="the address your teacher gives you"></label>
+        <div class="row2"><label>Mr / Ms<select name="title"><option>Mr</option><option>Ms</option></select></label><label>Teacher's name<input name="tname" autocomplete="off" placeholder="Askar"></label></div>
+        <label>Project name<input name="pname" autocomplete="off" placeholder="Renewable energy in Kazakhstan"></label>
+        <label>Project documentation (Google link)<input name="link" autocomplete="off" spellcheck="false" placeholder="https://docs.google.com/document/d/…"></label>
+        <label>Project authors (full names, comma between)<input name="authors" autocomplete="off" placeholder="Serik Berikov, Arman Maksatov"></label>
+        <div class="row2"><label>Class<input name="cls" autocomplete="off" placeholder="10A"></label><label>Your name (signature)<input name="me" autocomplete="off" placeholder="Serik Berikov"></label></div>
+        <label class="chk"><input type="checkbox" name="access"> I set the access to <b>Anyone with the link</b> (Commenter).</label>
+      </div>
+      <p class="eyebrow">Your email</p>
+      <div class="card tpl" data-preview></div>
+      <div class="row">
+        <a class="btn primary" data-gmail target="_blank" rel="noopener" aria-disabled="true">Open in Gmail</a>
+        <a class="btn" data-mailto aria-disabled="true">Open in mail app</a>
+        <button type="button" class="btn" data-copytext>Copy the text</button>
+      </div>
+      <label class="chk sentchk"><input type="checkbox" name="sent"> I checked the email in Gmail and clicked <b>Send</b>.</label>`;
+      const F = {}; host.querySelectorAll('input, select').forEach(i => F[i.name] = i);
+      const k = 'gm10-real';
+      let saved = {}; try { saved = JSON.parse(store.get(k) || '{}') || {}; } catch(e){}
+      Object.keys(F).forEach(n => { if (saved[n] != null) { if (F[n].type === 'checkbox') F[n].checked = !!saved[n]; else F[n].value = saved[n]; } });
+      if (P.get('to')) F.to.value = P.get('to');
+      if (P.get('teacher')) { const m = P.get('teacher').trim().match(/^(Mr|Ms)\.?\s+(.+)$/i); if (m) { F.title.value = m[1][0].toUpperCase() + m[1].slice(1).toLowerCase(); F.tname.value = m[2]; } else F.tname.value = P.get('teacher').trim(); }
+      const prev = host.querySelector('[data-preview]'), gm = host.querySelector('[data-gmail]'), mt = host.querySelector('[data-mailto]'), cp = host.querySelector('[data-copytext]');
+      const v = n => F[n].value.trim().replace(/\s+/g, ' ');
+      const cls = () => { const m = v('cls').match(/^(\d{1,2})\s*[-–]?\s*["«“]?([A-Za-zА-Яа-яӘәҒғҚқҢңӨөҰұҮүІі])["»”]?$/u); return m ? m[1] + m[2].toUpperCase() : v('cls'); };
+      const authors = () => v('authors').split(/\s*[,;]\s*|\s+and\s+/i).filter(Boolean);
+      function mail(){
+        const subj = `Project documentation – ${v('pname') || '[Project name]'}, ${cls() || '[Class]'}`;
+        const body = `Dear ${F.title.value} ${v('tname') || '[Teacher’s name]'},
+
+I hope you are well. I am writing to send you our project documentation.
+
+Project name: ${v('pname') || '[Project name]'}
+Project documentation: ${v('link') || '[link]'}
+Project authors: ${authors().join(', ') || '[Name Surname], [Name Surname]'}
+Class: ${cls() || '[Class]'}
+
+I gave you access to comment.
+Thank you for your time.
+
+Best regards,
+${v('me') || '[Your name]'}`;
+        return { subj, body };
+      }
+      let valid = false;
+      function draw(){
+        const m = mail();
+        prev.innerHTML = `<span class="subj">To: ${esc(v('to') || '…')}\nSubject: ${esc(m.subj)}</span>${esc(m.body).replace(/^(Project documentation: )(https?:\S+)$/m, '$1<span class="lnk">$2</span>')}`;
+        const enc = encodeURIComponent;
+        gm.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${enc(v('to'))}&su=${enc(m.subj)}&body=${enc(m.body)}`;
+        mt.href = `mailto:${enc(v('to'))}?subject=${enc(m.subj)}&body=${enc(m.body)}`;
+        const o = {}; Object.keys(F).forEach(n => o[n] = F[n].type === 'checkbox' ? F[n].checked : F[n].value); store.set(k, JSON.stringify(o));
+      }
+      function setValid(ok){ valid = ok; [gm, mt].forEach(a => a.setAttribute('aria-disabled', String(!ok))); }
+      host.addEventListener('input', e => { if (e.target.name !== 'sent') setValid(false); draw(); });
+      host.addEventListener('change', draw);
+      const fbOf = () => host.closest('.slide').querySelector('.feedback');
+      [gm, mt].forEach(a => a.addEventListener('click', e => {
+        if (!valid) { e.preventDefault(); showResults(fbOf(), api.check(true)); fbOf().scrollIntoView({ block:'nearest' }); }
+      }));
+      cp.addEventListener('click', () => {
+        const m = mail(), t = `To: ${v('to')}\nSubject: ${m.subj}\n\n${m.body}`;
+        if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => { cp.textContent = 'Copied ✓'; setTimeout(() => { cp.textContent = 'Copy the text'; }, 1500); }, () => {});
+      });
+      const NAME = /^\p{Lu}[\p{L}'’-]+(\s+\p{Lu}[\p{L}'’-]+)+$/u;
+      const api = {
+        check(skipSent){
+          const to = v('to'), ca = checkAddr(to), au = authors();
+          const badAu = au.filter(a => !NAME.test(a));
+          const link = v('link');
+          const linkOk = /^https:\/\/(docs|drive)\.google\.com\/\S+$/.test(link);
+          const n = (cls().match(/\d+/) || ['0'])[0];
+          const r = [
+            { label:'Teacher’s email', ok:ca.ok && !/@example\.com$/i.test(to), msg: !to ? 'Write the address your teacher gave you.' : /@example\.com$/i.test(to) ? 'This is a practice address. Use your teacher’s real address.' : ca.why },
+            { label:'Teacher’s name', ok:/^\p{L}{2,}/u.test(v('tname')), msg:'Write the teacher’s name, for example: Askar' },
+            { label:'Project name', ok:v('pname').length >= 3 && !capsWord(v('pname')), msg: capsWord(v('pname')) ? 'No CAPITALS: write it normally.' : 'Write the name of your project.' },
+            { label:'Project documentation: a Google link', ok:linkOk, msg: !link ? 'Paste the link to your project documentation.' : /\s/.test(link) ? 'There is a space in the link. Copy it again with “Copy link”.' : 'The link must start with https://docs.google.com/ or https://drive.google.com/. Copy it with “Copy link” in Share.' },
+            { label:'Project authors: full names', ok:au.length > 0 && !badAu.length, msg: !au.length ? 'Write all authors: Serik Berikov, Arman Maksatov' : `Write name and surname with capital letters: “${badAu[0]}”` },
+            { label:'Class', ok:/^\d{1,2}\p{Lu}$/u.test(cls()) && +n >= 1 && +n <= 11, msg:'Write the class like this: 10A' },
+            { label:'Your name is one of the authors', ok:!!v('me') && au.some(a => a.toLowerCase() === v('me').toLowerCase()), msg: v('me') ? 'Your signature must be your full name, the same as in “Project authors”.' : 'Write your full name for the signature.' },
+            { label:'Access: Anyone with the link', ok:F.access.checked, msg:'Open Share in your document, set “Anyone with the link”, then tick the box.' }
+          ];
+          const ready = r.every(x => x.ok);
+          setValid(ready); draw();
+          if (!skipSent) r.push({ label:'Sent in Gmail', ok:ready && F.sent.checked, msg: ready ? 'Now click “Open in Gmail”, check the email and click Send. Then tick “I sent it”.' : 'First fix the red lines above.' });
+          return r;
+        },
+        reset(){ Object.values(F).forEach(i => { if (i.type === 'checkbox') i.checked = false; else if (i.tagName === 'SELECT') i.value = 'Mr'; else i.value = ''; }); store.del(k); setValid(false); draw(); }
+      };
+      draw();
+      return api;
     } }
 ];
 
