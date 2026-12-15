@@ -409,6 +409,12 @@ h1{font-size:clamp(2.3rem,5vw,3.9rem)}
 .ask-q b:first-child{color:var(--accent)}
 .ask .ans{padding:10px 12px; border-radius:10px; background:var(--accent-soft); font-size:.96rem; line-height:1.45}
 .ask .ans[hidden]{display:none}
+.asks.grid2{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:start}
+.ask .ans .code-wrap{margin-top:4px}
+@media (max-width:960px){ .asks.grid2{grid-template-columns:minmax(0,1fr)} }
+.ask .ans{justify-self:stretch; min-width:0; overflow-wrap:anywhere}
+.ask .ans .code-wrap, .ask .ans pre{max-width:100%; overflow:auto}
+.asks, .asks > .ask{min-width:0}
 </style>
 </head>
 <body>
@@ -473,10 +479,14 @@ h1{font-size:clamp(2.3rem,5vw,3.9rem)}
         <p class="lead">Дан массив из <b>n</b> чисел и <b>q</b> запросов. В каждом запросе нужно вывести сумму <code>a[l] + a[l+1] + … + a[r]</code>.</p>
         <p>Первая идея — для каждого запроса пройти циклом от <code>l</code> до <code>r</code>:</p>
         <pre class="code nonum" data-snippet="naive"></pre>
-        <p class="note">Один запрос — до <b>n</b> шагов. Все запросы — до <b>n · q</b> шагов. Компьютер делает примерно <b>10<sup>8</sup></b> простых операций в секунду.</p>
+        <p class="note">Компьютер делает примерно <b>10<sup>8</sup></b> простых операций в секунду.</p>
       </div>
-      <div class="stack">
-        <div class="card stack" id="opsCalc"></div>
+      <div class="stack asks">
+        <div class="ask">
+          <p class="ask-q"><b>1.</b> Пусть n = q = 2·10<sup>5</sup>. Сколько шагов сделает этот цикл на все запросы? Успеет ли он за 1 секунду?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden><p style="margin:0 0 10px">Один запрос — до <b>n</b> шагов, все запросы — до <b>n · q = 4·10<sup>10</sup></b>. Это около 400 секунд — почти 7 минут вместо одной секунды. Поменяйте n и q:</p><div class="card stack" id="opsCalc"></div></div>
+        </div>
       </div>
     </div>
   </div>
@@ -495,13 +505,17 @@ h1{font-size:clamp(2.3rem,5vw,3.9rem)}
         <div class="row"><button class="btn small" type="button" id="buildAgain">↻ Запустить заново</button></div>
       </div>
       <div class="stack">
-        <ul class="points">
-          <li><code>pref[i]</code> — сумма первых <b>i</b> чисел: <code>a[1] + … + a[i]</code>.</li>
-          <li><code>pref[0] = 0</code> — сумма пустого начала.</li>
-          <li>Каждое следующее значение — предыдущее плюс одно число: <code>pref[i] = pref[i-1] + a[i]</code>.</li>
-          <li>Массив <code>pref</code> на одну ячейку длиннее: индексы от <b>0</b> до <b>n</b>.</li>
-          <li>Построение — один проход: <b>O(n)</b>.</li>
-        </ul>
+        <p class="note"><code>pref[i]</code> — сумма первых <b>i</b> чисел: <code>a[1] + … + a[i]</code>. <code>pref[0] = 0</code> — сумма пустого начала.</p>
+        <div class="ask">
+          <p class="ask-q"><b>1.</b> Сколько ячеек в массиве <code>pref</code> и сколько операций нужно, чтобы его построить?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden>Ячеек <b>n + 1</b>: индексы от 0 до n. Строим за один проход: каждое значение — предыдущее плюс одно число, <code>pref[i] = pref[i-1] + a[i]</code>. Это <b>O(n)</b>.</div>
+        </div>
+        <div class="ask">
+          <p class="ask-q"><b>2.</b> Массив <code>pref</code> уже построен. Как найти сумму <code>a[3] + a[4] + a[5]</code>, <b>не складывая</b> эти числа?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden>Взять сумму первых 5 чисел и убрать сумму первых 2: <code>pref[5] − pref[2] = 14 − 4 = 10</code>. Проверка: 4 + 1 + 5 = 10. Подробнее — на следующем слайде.</div>
+        </div>
       </div>
     </div>
   </div>
@@ -513,7 +527,7 @@ h1{font-size:clamp(2.3rem,5vw,3.9rem)}
     <header class="slide-head">
       <p class="eyebrow">Префиксные суммы · запрос</p>
       <h2>Сумма на отрезке — <span class="hl">одно вычитание</span></h2>
-      <p class="muted">Двигайте ползунки <code>l</code> и <code>r</code>. Из суммы первых <code>r</code> чисел вычитаем сумму первых <code>l − 1</code> чисел.</p>
+      <p class="muted">Двигайте ползунки <code>l</code> и <code>r</code> и проверьте свою догадку с прошлого слайда.</p>
     </header>
     <div class="stack" id="rangeDemo"></div>
   </div>
@@ -528,11 +542,23 @@ h1{font-size:clamp(2.3rem,5vw,3.9rem)}
     </header>
     <div class="split wide-l">
       <div class="stack">
-        <ul class="points">
-          <li>Индексы с <b>1</b>, как в условиях задач: ячейка <code>a[0]</code> не используется.</li>
-          <li><code>long long</code>: сумма 2·10<sup>5</sup> чисел до 10<sup>9</sup> — это до 2·10<sup>14</sup>, в <code>int</code> (до ≈2,1·10<sup>9</sup>) не помещается.</li>
-          <li>Каждый запрос — одна строка: <code>pref[r] - pref[l - 1]</code>.</li>
-        </ul>
+      <div class="stack asks" style="gap:10px">
+        <div class="ask">
+          <p class="ask-q"><b>1.</b> Почему <code>pref</code> хранится в <code>long long</code>, а не в <code>int</code>?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden>Чисел до 2·10<sup>5</sup>, каждое до 10<sup>9</sup>: сумма бывает до 2·10<sup>14</sup>. В <code>int</code> помещается только примерно до 2,1·10<sup>9</sup>.</div>
+        </div>
+        <div class="ask">
+          <p class="ask-q"><b>2.</b> Почему в коде индексы начинаются с 1, а не с 0?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden>Так нумеруют в условиях задач, и тогда запрос <code>l, r</code> читается без сдвигов. Ячейка <code>a[0]</code> просто не используется.</div>
+        </div>
+        <div class="ask">
+          <p class="ask-q"><b>3.</b> Сколько времени занимает этот код целиком?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden><b>O(n + q)</b>: один проход, чтобы построить <code>pref</code>, и одно вычитание на каждый запрос.</div>
+        </div>
+      </div>
         <div class="io"><div><b>Ввод</b><pre class="code nonum" data-io="pref-in"></pre></div><div><b>Вывод</b><pre class="code nonum" data-io="pref-out"></pre></div></div>
       </div>
       <div class="code-wrap"><button class="btn small copy" type="button" data-copy-code="pref">Копировать</button><pre class="code" data-code="pref"></pre></div>
@@ -547,12 +573,28 @@ h1{font-size:clamp(2.3rem,5vw,3.9rem)}
       <p class="eyebrow">Префиксные суммы · ловушки</p>
       <h2>Четыре частые ошибки</h2>
     </header>
-    <ul class="errlist">
-      <li><b>int</b><span>Сумма не помещается в <code>int</code> и «переворачивается» в отрицательное число. Храните <code>pref</code> в <code>long long</code>.</span></li>
-      <li><b>pref[l]</b><span>Ответ — <code>pref[r] - pref[l - 1]</code>. С <code>pref[l]</code> потеряется число <code>a[l]</code>.</span></li>
-      <li><b>размер n</b><span>Нужен <code>vector&lt;long long&gt; pref(n + 1)</code>: индексы от 0 до n. С размером <code>n</code> обращение к <code>pref[n]</code> выходит за массив.</span></li>
-      <li><b>pref[0]</b><span><code>pref[0]</code> должен быть 0. Тогда запрос с <code>l = 1</code> работает без отдельного <code>if</code>.</span></li>
-    </ul>
+    <div class="asks grid2">
+        <div class="ask">
+          <p class="ask-q"><b>1.</b> Все числа в массиве положительные, а программа вывела отрицательную сумму. Что случилось?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden>Сумма не поместилась в <code>int</code> и «перевернулась» в отрицательное число. Храните <code>pref</code> в <code>long long</code>.</div>
+        </div>
+        <div class="ask">
+          <p class="ask-q"><b>2.</b> Ученик пишет <code>pref[r] - pref[l]</code>. Какое число он потерял?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden>Число <code>a[l]</code>. Правильно: <code>pref[r] - pref[l - 1]</code> — из первых r чисел убираем первые l − 1.</div>
+        </div>
+        <div class="ask">
+          <p class="ask-q"><b>3.</b> Ученик создал <code>vector&lt;long long&gt; pref(n)</code>. Что сломается?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden>Индексы нужны от 0 до n, а в векторе только 0 … n − 1. Обращение к <code>pref[n]</code> выходит за массив. Нужен размер <code>n + 1</code>.</div>
+        </div>
+        <div class="ask">
+          <p class="ask-q"><b>4.</b> Зачем нужно <code>pref[0] = 0</code>? Что было бы с запросом <code>l = 1</code> без этой ячейки?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden>Запрос <code>l = 1</code> превращается в <code>pref[r] - pref[0]</code>. Благодаря нулю он работает без отдельного <code>if</code>.</div>
+        </div>
+      </div>
   </div>
 </section>
 
@@ -604,7 +646,18 @@ h1{font-size:clamp(2.3rem,5vw,3.9rem)}
       <div class="stack" id="bsDemo"></div>
       <div class="stack">
         <pre class="code" id="bsCode"></pre>
-        <p class="muted" style="font-size:.9rem"><code>l = -1</code> и <code>r = n</code> — воображаемые ячейки за краями массива. Тогда ответ всегда есть: <code>r</code> — индекс первого элемента <code>≥ x</code> и одновременно количество элементов <code>&lt; x</code>.</p>
+        <div class="stack asks">
+        <div class="ask">
+          <p class="ask-q"><b>1.</b> Почему мы начинаем с <code>l = -1</code> и <code>r = n</code>, а не с 0 и n − 1?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden>Это воображаемые ячейки за краями массива: «−∞» и «+∞». Тогда ответ есть всегда, даже если все числа меньше x (ответ n) или все больше (ответ 0).</div>
+        </div>
+        <div class="ask">
+          <p class="ask-q"><b>2.</b> Что означает <code>r</code> после цикла? Что ещё он считает?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden><code>r</code> — индекс первого элемента <code>≥ x</code>. И одновременно — сколько элементов <code>&lt; x</code>: все они стоят левее.</div>
+        </div>
+      </div>
       </div>
     </div>
   </div>
@@ -642,12 +695,23 @@ h1{font-size:clamp(2.3rem,5vw,3.9rem)}
     <div class="split wide-r">
       <div class="stack" id="dipDemo"></div>
       <div class="stack">
-        <ul class="points">
-          <li>Проверить ответ легко: при стороне <b>s</b> в ряд влезает <code>s / w</code> дипломов, рядов — <code>s / h</code>.</li>
-          <li><code>good(s)</code>: помещаются ли <b>n</b> дипломов. Если доска <b>s</b> подходит, подходит и любая большая.</li>
-          <li>Значит, <code>good</code> выглядит так: <span style="color:var(--lo)">✗ ✗ ✗ ✗</span> <span style="color:var(--hi)">✓ ✓ ✓ ✓</span>. Ищем первую ✓ — тем же бинпоиском.</li>
-          <li><code>l</code> — точно мало, <code>r</code> — точно хватит: <code>l = 0</code>, <code>r = max(w, h) · n</code>.</li>
-        </ul>
+        <div class="stack asks">
+        <div class="ask">
+          <p class="ask-q"><b>1.</b> Найти s сразу трудно. А как быстро <b>проверить</b>, подходит ли доска со стороной s?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden>В ряд влезает <code>s / w</code> дипломов, рядов — <code>s / h</code>. Доска подходит, если <code>(s / w) · (s / h) ≥ n</code>. Назовём это <code>good(s)</code>.</div>
+        </div>
+        <div class="ask">
+          <p class="ask-q"><b>2.</b> Если доска s подходит, подходит ли доска s + 1? Что это нам даёт?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden>Да, на большую доску дипломы тоже влезут. Значит, <code>good</code> выглядит так: <span style="color:var(--lo)">✗ ✗ ✗ ✗</span> <span style="color:var(--hi)">✓ ✓ ✓ ✓</span>. Первую ✓ ищем тем же бинпоиском.</div>
+        </div>
+        <div class="ask">
+          <p class="ask-q"><b>3.</b> С каких <code>l</code> и <code>r</code> начать?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden><code>l</code> — точно мало, <code>r</code> — точно хватит: <code>l = 0</code>, <code>r = max(w, h) · n</code> (все дипломы в один ряд).</div>
+        </div>
+      </div>
       </div>
     </div>
   </div>
@@ -662,12 +726,24 @@ h1{font-size:clamp(2.3rem,5vw,3.9rem)}
     </header>
     <div class="split wide-l">
       <div class="stack">
-        <ul class="points">
-          <li>Схема та же, что в массиве: <code>good(l) = false</code>, <code>good(r) = true</code>, пока <code>r - l &gt; 1</code>.</li>
-          <li>Числа до 10<sup>9</sup>, поэтому <code>r</code> может быть 10<sup>18</sup>: всё в <code>long long</code>.</li>
-          <li><code>(s / w) * (s / h)</code> может переполниться. Поэтому сравниваем через деление: рядов должно быть не меньше, чем <code>⌈n / k⌉</code>.</li>
-          <li>Шагов — около <b>60</b> (log₂ 10<sup>18</sup>), каждый — O(1).</li>
-        </ul>
+        <p class="note">Схема та же, что в массиве: <code>good(l) = false</code>, <code>good(r) = true</code>, пока <code>r - l &gt; 1</code>.</p>
+        <div class="stack asks">
+        <div class="ask">
+          <p class="ask-q"><b>1.</b> w, h, n до 10<sup>9</sup>. Какого размера может быть <code>r</code> и какой нужен тип?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden><code>r = max(w, h) · n</code> — до 10<sup>18</sup>. Это помещается только в <code>long long</code>.</div>
+        </div>
+        <div class="ask">
+          <p class="ask-q"><b>2.</b> Почему в <code>good</code> не пишут просто <code>(s / w) * (s / h) &gt;= n</code>?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden>Произведение может быть до 10<sup>36</sup> и переполниться даже в <code>long long</code>. Поэтому сравниваем через деление: рядов должно быть не меньше, чем <code>⌈n / k⌉</code>.</div>
+        </div>
+        <div class="ask">
+          <p class="ask-q"><b>3.</b> Сколько шагов сделает бинпоиск?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden>Около <b>60</b>: log₂ 10<sup>18</sup> ≈ 60. Каждый шаг — O(1).</div>
+        </div>
+      </div>
         <div class="io"><div><b>Ввод</b><pre class="code nonum" data-io="dip-in"></pre></div><div><b>Вывод</b><pre class="code nonum" data-io="dip-out"></pre></div></div>
       </div>
       <div class="code-wrap"><button class="btn small copy" type="button" data-copy-code="diplomas">Копировать</button><pre class="code" data-code="diplomas"></pre></div>
@@ -681,11 +757,17 @@ h1{font-size:clamp(2.3rem,5vw,3.9rem)}
     <header class="slide-head">
       <p class="eyebrow">Префиксные суммы + бинарный поиск</p>
       <h2>В какой кучке червяк с номером <code>q</code>?</h2>
-      <p class="muted">Червяков пронумеровали подряд: сначала первая кучка, потом вторая и так далее. Префиксные суммы растут, поэтому нужная кучка — первая, где <code>pref[i] ≥ q</code>.</p>
+      <p class="muted">Червяков пронумеровали подряд: сначала первая кучка, потом вторая и так далее. Нажимайте на червяков и смотрите на <code>pref</code>.</p>
     </header>
     <div class="split wide-r">
       <div class="stack" id="wormDemo"></div>
-      <div class="code-wrap"><button class="btn small copy" type="button" data-copy-code="worms">Копировать</button><pre class="code" data-code="worms"></pre></div>
+      <div class="stack asks">
+        <div class="ask">
+          <p class="ask-q"><b>1.</b> Кучек 10<sup>5</sup> и вопросов 10<sup>5</sup>. Как быстро найти кучку для червяка q?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden><p style="margin:0 0 10px">Префиксные суммы растут, поэтому нужная кучка — первая, где <code>pref[i] ≥ q</code>. Это <code>lower_bound</code>: <b>O(log n)</b> на вопрос.</p><div class="code-wrap"><button class="btn small copy" type="button" data-copy-code="worms">Копировать</button><pre class="code" data-code="worms"></pre></div></div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -698,12 +780,28 @@ h1{font-size:clamp(2.3rem,5vw,3.9rem)}
       <h2>Где ошибаются и сколько это стоит</h2>
     </header>
     <div class="split">
-      <ul class="errlist">
-        <li><b>не сорт.</b><span>Бинпоиск работает только на отсортированном массиве (монотонной функции). Сначала <code>sort</code>.</span></li>
-        <li><b>вечный цикл</b><span>С условием <code>r - l &gt; 1</code> и присваиваниями <code>l = m</code> / <code>r = m</code> цикл всегда заканчивается. Не смешивайте разные шаблоны.</span></li>
-        <li><b>границы</b><span><code>l</code> должно быть точно «плохим», <code>r</code> — точно «хорошим». Иначе ответ может выйти за них.</span></li>
-        <li><b>переполн.</b><span>При границах до 10<sup>18</sup> <code>l + r</code> не влезает в <code>int</code>. Используйте <code>long long</code>.</span></li>
-      </ul>
+      <div class="stack asks">
+        <div class="ask">
+          <p class="ask-q"><b>1.</b> Можно ли искать бинпоиском в массиве <code>[5, 1, 4, 2, 8]</code>?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden>Нет: бинпоиск работает только на отсортированном массиве (монотонной функции). Сначала <code>sort</code>.</div>
+        </div>
+        <div class="ask">
+          <p class="ask-q"><b>2.</b> Почему цикл <code>while (r - l &gt; 1)</code> с <code>l = m</code> / <code>r = m</code> никогда не зацикливается?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden>Пока <code>r - l &gt; 1</code>, середина m лежит строго между l и r, и отрезок каждый раз сжимается. Не смешивайте разные шаблоны бинпоиска.</div>
+        </div>
+        <div class="ask">
+          <p class="ask-q"><b>3.</b> Что будет, если взять r, для которого <code>good(r) = false</code>?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden><code>l</code> должно быть точно «плохим», <code>r</code> — точно «хорошим». Иначе настоящий ответ лежит за границей, и бинпоиск выдаст неверное число.</div>
+        </div>
+        <div class="ask">
+          <p class="ask-q"><b>4.</b> Границы до 10<sup>18</sup>. Что сломается в <code>(l + r) / 2</code>, если l и r — <code>int</code>?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden>Переполнение: <code>int</code> вмещает примерно до 2·10<sup>9</sup>. Используйте <code>long long</code>.</div>
+        </div>
+      </div>
       <div class="table-wrap">
         <table class="sum">
           <thead><tr><th>Что делаем</th><th>Наивно</th><th>С приёмом</th></tr></thead>
@@ -1212,7 +1310,7 @@ const dipDemo = (() => {
     $('output', host).textContent = q;
     $$('.worms i', host).forEach(i => i.classList.toggle('q', +i.dataset.q === q));
     pref.forEach((v, i) => { P[i].classList.toggle('lo', v < q); P[i].classList.toggle('hi', v >= q && i !== ans); P[i].classList.toggle('found', i === ans); });
-    $('.eq', host).innerHTML = `lower_bound(pref, ${q}) → первый pref[i] ≥ ${q}: pref[${ans}] = ${pref[ans]} → кучка <span class="r">${ans}</span>`;
+    $('.eq', host).innerHTML = `червяк ${q} → кучка <span class="r">${ans}</span>`;
   }
   rg.addEventListener('input', draw);
   $('.worms', host).addEventListener('click', e => { const i = e.target.closest('i'); if (i) { rg.value = i.dataset.q; draw(); } });
