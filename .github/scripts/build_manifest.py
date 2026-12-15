@@ -1,6 +1,7 @@
 """Scan grade/week folders and write lessons.json for the site's index page.
 
 Folder layout:  <grade number>/week<N>/<lesson>.html
+                olympiad/<topic>.html   (no weeks: one presentation per topic)
 """
 import html
 import json
@@ -9,6 +10,7 @@ import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WEEK_RE = re.compile(r"^week[ _-]?(\d+)$", re.I)
+OLYMPIAD_DIR = "olympiad"
 TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.I | re.S)
 
 
@@ -44,10 +46,20 @@ def main():
             weeks.append({"week": int(m.group(1)), "lessons": lessons})
         weeks.sort(key=lambda x: x["week"])
         grades.append({"grade": int(g), "weeks": weeks})
+
+    # Olympiad: no weeks, one presentation per topic, straight in olympiad/
+    olympiad = []
+    odir = os.path.join(ROOT, OLYMPIAD_DIR)
+    if os.path.isdir(odir):
+        for f in sorted(os.listdir(odir)):
+            if f.lower().endswith((".html", ".htm")):
+                name = os.path.splitext(f)[0].replace("-", " ").replace("_", " ").title()
+                olympiad.append({"title": lesson_title(os.path.join(odir, f), name), "file": f"{OLYMPIAD_DIR}/{f}"})
+
     out = os.path.join(ROOT, "lessons.json")
     with open(out, "w", encoding="utf-8") as f:
-        json.dump({"grades": grades}, f, ensure_ascii=False, indent=2)
-    print(f"Wrote {out}: {sum(len(w['lessons']) for g in grades for w in g['weeks'])} lessons")
+        json.dump({"grades": grades, "olympiad": olympiad}, f, ensure_ascii=False, indent=2)
+    print(f"Wrote {out}: {sum(len(w['lessons']) for g in grades for w in g['weeks'])} lessons, {len(olympiad)} olympiad topics")
 
 
 if __name__ == "__main__":
