@@ -401,6 +401,14 @@ h1{font-size:clamp(2.3rem,5vw,3.9rem)}
 .prob a.src{font:600 .75rem var(--mono); color:var(--muted)}
 @media (max-width:960px){ .judge-split, .diff{grid-template-columns:minmax(0,1fr)} .ed textarea{min-height:300px} }
 @media (max-width:620px){ .sample{grid-template-columns:minmax(0,1fr)} }
+
+/* think-first questions */
+.asks{gap:10px}
+.ask{display:grid; gap:8px; justify-items:start; padding:12px 14px; border-radius:12px; background:var(--surface); border:1px solid var(--line)}
+.ask-q{margin:0; font-size:1rem}
+.ask-q b:first-child{color:var(--accent)}
+.ask .ans{padding:10px 12px; border-radius:10px; background:var(--accent-soft); font-size:.96rem; line-height:1.45}
+.ask .ans[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -554,18 +562,31 @@ h1{font-size:clamp(2.3rem,5vw,3.9rem)}
     <header class="slide-head">
       <p class="eyebrow">Бинарный поиск · идея</p>
       <h2>Угадайте число от 1 до 100</h2>
-      <p class="muted">Компьютер загадал число. После каждой попытки он говорит «больше» или «меньше». Лучшая стратегия — называть середину оставшегося отрезка.</p>
+      <p class="muted">Компьютер загадал число. После каждой попытки он говорит «больше» или «меньше». Сыграйте, а потом обсудите вопросы справа.</p>
     </header>
     <div class="split">
       <div class="stack" id="guessGame"></div>
-      <div class="stack">
-        <ul class="points">
-          <li>Каждый ответ отбрасывает <b>половину</b> вариантов.</li>
-          <li>100 → 50 → 25 → 13 → 7 → 4 → 2 → 1: хватает <b>7</b> попыток.</li>
-          <li>Для 10<sup>6</sup> вариантов хватает <b>20</b> попыток, для 10<sup>9</sup> — <b>30</b>.</li>
-          <li>Это и есть бинарный поиск: <b>O(log n)</b> шагов.</li>
-        </ul>
-        <p class="note">Работает, только если ответы «упорядочены»: если число больше 50, то оно больше и 40, и 30.</p>
+      <div class="stack asks">
+        <div class="ask">
+          <p class="ask-q"><b>1.</b> Какое число выгоднее всего назвать первым? Почему?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden><b>50</b> — середину. Какой бы ни был ответ, «больше» или «меньше», отпадает <b>половина</b> вариантов. Если назвать 10, то при ответе «больше» останется 90 вариантов.</div>
+        </div>
+        <div class="ask">
+          <p class="ask-q"><b>2.</b> Сколько попыток <b>точно</b> хватит, чтобы угадать число от 1 до 100?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden><b>7</b>. Каждый раз вариантов становится вдвое меньше: 100 → 50 → 25 → 13 → 7 → 4 → 2 → 1.</div>
+        </div>
+        <div class="ask">
+          <p class="ask-q"><b>3.</b> А если число от 1 до 10<sup>6</sup>? А до 10<sup>9</sup>?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden><b>20</b> и <b>30</b> попыток: 2<sup>20</sup> ≈ 10<sup>6</sup>, 2<sup>30</sup> ≈ 10<sup>9</sup>. Это и есть бинарный поиск: <b>O(log n)</b> шагов.</div>
+        </div>
+        <div class="ask">
+          <p class="ask-q"><b>4.</b> Почему этот приём работает? Что должно быть верно для ответов «больше / меньше»?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden>Ответы <b>упорядочены</b>: если число больше 50, то оно больше и 40, и 30. Поэтому одна проверка сразу отбрасывает целую половину. В массиве то же самое требует, чтобы он был <b>отсортирован</b>.</div>
+        </div>
       </div>
     </div>
   </div>
@@ -1029,7 +1050,7 @@ $('#buildAgain').addEventListener('click', () => build.start());
   host.innerHTML = `<div class="line100" aria-hidden="true"><div class="cut" data-c="l"></div><div class="cut" data-c="r"></div><span class="lab" style="left:6px">1</span><span class="lab" style="right:6px">100</span></div>
     <p class="muted" data-o="range"></p>
     <div class="guess-in"><input type="number" min="1" max="100" inputmode="numeric" aria-label="Ваше число" placeholder="1–100">
-      <button class="btn primary" type="button" data-a="go">Проверить</button><button class="btn small" type="button" data-a="mid">Подсказка: середина</button><button class="btn small" type="button" data-a="new">Новая игра</button></div>
+      <button class="btn primary" type="button" data-a="go">Проверить</button><button class="btn small" type="button" data-a="mid">Подсказка</button><button class="btn small" type="button" data-a="new">Новая игра</button></div>
     <p class="big-msg" aria-live="polite"></p><ul class="hist"></ul>`;
   const inp = $('input', host), msg = $('.big-msg', host), hist = $('.hist', host);
   let lo, hi, secret, tries, over;
@@ -1047,7 +1068,7 @@ $('#buildAgain').addEventListener('click', () => build.start());
     const li = document.createElement('li');
     if (g < secret) { msg.textContent = `${g}: больше!`; lo = Math.max(lo, g + 1); li.className = 'up'; li.textContent = `${g} ↑`; }
     else if (g > secret) { msg.textContent = `${g}: меньше!`; hi = Math.min(hi, g - 1); li.className = 'down'; li.textContent = `${g} ↓`; }
-    else { over = true; lo = hi = g; li.className = 'win'; li.textContent = `${g} ✓`; msg.textContent = tries <= 7 ? `Угадали за ${tries}! Так работает бинпоиск.` : `Угадали за ${tries}. Называйте середину — хватит 7 попыток.`; }
+    else { over = true; lo = hi = g; li.className = 'win'; li.textContent = `${g} ✓`; msg.textContent = tries <= 7 ? `Угадали за ${tries}! Какой стратегией вы пользовались?` : `Угадали за ${tries}. Можно ли быстрее? Подумайте над вопросами справа.`; }
     hist.appendChild(li); inp.value = ''; inp.focus(); draw();
   }
   $('[data-a=go]', host).addEventListener('click', go);
@@ -1197,6 +1218,13 @@ const dipDemo = (() => {
   $('.worms', host).addEventListener('click', e => { const i = e.target.closest('i'); if (i) { rg.value = i.dataset.q; draw(); } });
   draw();
 })();
+
+/* ================= think first: questions with a reveal button ================= */
+document.addEventListener('click', e => {
+  const b = e.target.closest('.reveal'); if (!b) return;
+  const ans = b.nextElementSibling, open = ans.hidden;
+  ans.hidden = !open; b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Скрыть ответ' : 'Показать ответ';
+});
 
 /* ================= quiz ================= */
 $$('.q').forEach(q => {
