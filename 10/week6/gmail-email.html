@@ -523,6 +523,15 @@ label.chk input{width:18px; height:18px; margin-top:3px; accent-color:var(--acce
 .acct-pop[hidden]{display:none}
 .acct-pop .av{width:30px; height:30px; border-radius:50%; background:#1a73e8; color:#fff; font-weight:700; display:grid; place-items:center}
 .acct-pop small{display:block; color:var(--muted)}
+
+/* Home button, top right of every slide */
+.slide-inner{position:relative; padding-top:calc(clamp(24px,5vh,56px) + 34px)}
+.home-btn{position:absolute; top:12px; right:max(16px,env(safe-area-inset-right,0px)); z-index:5; display:inline-flex; gap:7px; align-items:center;
+  padding:7px 14px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font:600 .85rem var(--body); text-decoration:none;
+  box-shadow:0 4px 14px -8px var(--shadow)}
+.home-btn svg{width:17px; height:17px}
+.home-btn:hover{border-color:var(--accent); color:var(--accent)}
+.home-btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
 </style>
 </head>
 <body>
@@ -1052,6 +1061,10 @@ ${v('me') || '[Your name]'}`;
   $('.check', sec).addEventListener('click', () => { if (showResults(fb, api.check())) store.set('gm10-done-real', '1'); });
   $('.reset', sec).addEventListener('click', () => { if (confirm('Start again? The form will be cleared.')) { api.reset(); fb.innerHTML = ''; store.del('gm10-done-real'); } });
 })();
+
+/* ================= Home button on every slide ================= */
+$$('.slide-inner').forEach(inner => inner.insertAdjacentHTML('afterbegin',
+  `<a class="home-btn" href="../../" aria-label="Home page: all lessons">${sv('<path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>')}<span>Home</span></a>`));
 
 /* ================= navigation ================= */
 const slides = [...document.querySelectorAll('.slide')];
