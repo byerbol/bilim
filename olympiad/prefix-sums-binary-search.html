@@ -1517,13 +1517,24 @@ const PROBS = [
 const JUDGE_URL = 'https://wandbox.org/api/compile.json';
 const VERDICT = { AC:'верно', WA:'неверный ответ', TL:'превышено время (2 с)', RE:'ошибка выполнения' };
 const solvedKey = p => 'ol-ps-solved-' + p.id;
-async function judgeRun(code, inputs){
-  const r = await fetch(JUDGE_URL, { method:'POST', headers:{ 'Content-Type':'application/json' },
-    body: JSON.stringify({ compiler:'gcc-13.2.0', options:'c++17', 'compiler-option-raw':'-O2', code: code + '\n' + HARNESS, stdin: inputs.join('\n@@@\n') }) });
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  const j = await r.json(), out = j.program_output || '';
-  if (!out.includes('@@@RESULT ')) return { compile: j.compiler_error || j.compiler_message || j.program_error || 'Программа не запустилась.' };
-  return { results: out.split('@@@RESULT ').slice(1).map(p => { const nl = p.indexOf('\n'); return { v: p.slice(0, nl).split(' ')[1], out: p.slice(nl + 1).replace(/\n$/, '') }; }) };
+const JUDGE_BUSY = /OCI runtime|Resource temporarily unavailable|clone:/i;
+async function judgeRun(code, inputs, onWait){
+  for (let attempt = 1; ; attempt++) {
+    let r = null;
+    try {
+      r = await fetch(JUDGE_URL, { method:'POST', headers:{ 'Content-Type':'application/json' },
+        body: JSON.stringify({ compiler:'gcc-13.2.0', options:'c++17', 'compiler-option-raw':'-O2', code: code + '\n' + HARNESS, stdin: inputs.join('\n@@@\n') }) });
+    } catch (e) { if (attempt >= 3) throw e; }
+    if (r && r.ok) {
+      const j = await r.json(), out = j.program_output || '';
+      if (out.includes('@@@RESULT ')) return { results: out.split('@@@RESULT ').slice(1).map(p => { const nl = p.indexOf('\n'); return { v: p.slice(0, nl).split(' ')[1], out: p.slice(nl + 1).replace(/\n$/, '') }; }) };
+      if (j.compiler_error && String(j.status) !== '126') return { compile: j.compiler_error };
+      if (!JUDGE_BUSY.test((j.program_error || '') + (j.compiler_message || ''))) return { compile: j.compiler_error || j.compiler_message || j.program_error || 'Программа не запустилась.' };
+    } else if (r && r.status < 500 && r.status !== 429) throw new Error('HTTP ' + r.status);
+    if (attempt >= 4) return { busy: true };
+    if (onWait) onWait(attempt);
+    await new Promise(res => setTimeout(res, 2500 * attempt + Math.random() * 2500));
+  }
 }
 const sameOut = (a, b) => { const x = a.trim().split(/\s+/), y = b.trim().split(/\s+/); return x.length === y.length && x.every((t, i) => t === y[i]); };
 function Editor(host, key){
@@ -1552,7 +1563,7 @@ function Editor(host, key){
 const probsHost = $('#probs');
 function drawProbList(){
   probsHost.innerHTML = PROBS.map((p, n) => `<div class="prob"><div class="top"><button type="button" class="prob-go" data-go="${p.id}">${n + 1}. ${esc(p.title)} →</button>
-    <a class="src" href="${p.url}" target="_blank" rel="noopener">${esc(p.src)} ↗</a></div>
+    ${p.url ? `<a class="src" href="${p.url}" target="_blank" rel="noopener">${esc(p.src)} ↗</a>` : `<span class="src">${esc(p.src)}</span>`}</div>
     <div class="chips"><span class="chip">${esc(p.tag)}</span>${store.get(solvedKey(p)) ? '<span class="done-mark">✓ решено</span>' : ''}</div></div>`).join('');
 }
 drawProbList();
@@ -1565,7 +1576,7 @@ PROBS.forEach((p, n) => {
   <div class="slide-inner">
     <header class="slide-head">
       <div class="stack" style="gap:10px"><p class="eyebrow">Задача ${n + 1} из ${PROBS.length} · ${esc(p.tag)}</p><h2>${esc(p.title)}</h2></div>
-      <a class="src-link" href="${p.url}" target="_blank" rel="noopener">Оригинал: ${esc(p.src)} ↗</a>
+      ${p.url ? `<a class="src-link" href="${p.url}" target="_blank" rel="noopener">Оригинал: ${esc(p.src)} ↗</a>` : ''}
     </header>
     <div class="split judge-split">
       <div class="stack statement">
@@ -1593,13 +1604,16 @@ PROBS.forEach((p, n) => {
   summarySlide.before(sec);
   const ed = Editor($('.ed-host', sec), 'ol-ps-code-' + p.id), box = $('.verdicts', sec), btns = $$('[data-a]', sec);
   const busy = on => { btns.forEach(b => { b.disabled = on; }); if (on) box.innerHTML = '<p class="judging"><span class="spin"></span>Компилируем и проверяем… 10–20 секунд</p>'; };
+  const waitMsg = n => { const p = $('.judging', sec); if (p) p.lastChild.textContent = `Сервер проверки занят, пробуем ещё раз (${n + 1} из 4)…`; };
+  const busyMsg = () => { box.innerHTML = '<p class="verdict no">✗ Сервер проверки сейчас перегружен.</p><p class="muted">Наверное, проверяет весь класс сразу. Подождите минуту и нажмите ещё раз — код сохранён.</p>'; };
   const fail = () => { box.innerHTML = '<p class="verdict no">✗ Не удалось связаться с сервером проверки.</p><p class="muted">Проверьте интернет и попробуйте ещё раз через минуту.</p>'; };
   const compileErr = msg => { box.innerHTML = `<p class="verdict no">✗ Ошибка компиляции</p><pre class="cerr">${esc(msg.replace(/prog\.cc:(\d+):(\d+):/g, 'строка $1:').replace(/prog\.cc: ?/g, ''))}</pre>`; };
   $('[data-a=tpl]', sec).addEventListener('click', () => { if (confirm('Заменить код на чистый шаблон?')) { ed.reset(); box.innerHTML = ''; } });
   $('[data-a=run]', sec).addEventListener('click', async () => {
     busy(true);
     try {
-      const r = await judgeRun(ed.get(), [$('.own', sec).value]);
+      const r = await judgeRun(ed.get(), [$('.own', sec).value], waitMsg);
+      if (r.busy) return busyMsg();
       if (r.compile) return compileErr(r.compile);
       const x = r.results[0];
       box.innerHTML = `${x.v !== 'OK' ? `<p class="verdict no">✗ ${VERDICT[x.v]}</p>` : ''}<span class="io-cap">Вывод программы</span><pre class="io-pre">${esc(x.out) || '<span class="muted">(пусто)</span>'}</pre>`;
@@ -1608,7 +1622,8 @@ PROBS.forEach((p, n) => {
   $('[data-a=check]', sec).addEventListener('click', async () => {
     busy(true);
     try {
-      const r = await judgeRun(ed.get(), tests.map(t => t.in));
+      const r = await judgeRun(ed.get(), tests.map(t => t.in), waitMsg);
+      if (r.busy) return busyMsg();
       if (r.compile) return compileErr(r.compile);
       const res = tests.map((t, i) => { const x = r.results[i] || { v:'RE', out:'' }; return { v: x.v === 'OK' ? (sameOut(x.out, t.out) ? 'AC' : 'WA') : x.v, out: x.out }; });
       const passed = res.filter(x => x.v === 'AC').length, all = passed === k;

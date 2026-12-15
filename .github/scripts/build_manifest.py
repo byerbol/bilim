@@ -1,7 +1,7 @@
 """Scan grade/week folders and write lessons.json for the site's index page.
 
 Folder layout:  <grade number>/week<N>/<lesson>.html
-                olympiad/<topic>.html   (no weeks: one presentation per topic)
+                olympiad/<topic>.html   (no weeks: one presentation per topic; order from olympiad/order.txt)
 """
 import html
 import json
@@ -51,7 +51,14 @@ def main():
     olympiad = []
     odir = os.path.join(ROOT, OLYMPIAD_DIR)
     if os.path.isdir(odir):
-        for f in sorted(os.listdir(odir)):
+        # olympiad/order.txt (optional): one file name per line, in teaching order; other files follow by name
+        order = []
+        opath = os.path.join(odir, "order.txt")
+        if os.path.isfile(opath):
+            with open(opath, encoding="utf-8") as f:
+                order = [line.strip() for line in f if line.strip() and not line.startswith("#")]
+        rank = {name: i for i, name in enumerate(order)}
+        for f in sorted(os.listdir(odir), key=lambda s: (rank.get(s, len(rank)), s)):
             if f.lower().endswith((".html", ".htm")):
                 name = os.path.splitext(f)[0].replace("-", " ").replace("_", " ").title()
                 olympiad.append({"title": lesson_title(os.path.join(odir, f), name), "file": f"{OLYMPIAD_DIR}/{f}"})
