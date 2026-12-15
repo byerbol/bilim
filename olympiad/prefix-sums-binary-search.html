@@ -415,6 +415,12 @@ h1{font-size:clamp(2.3rem,5vw,3.9rem)}
 .ask .ans{justify-self:stretch; min-width:0; overflow-wrap:anywhere}
 .ask .ans .code-wrap, .ask .ans pre{max-width:100%; overflow:auto}
 .asks, .asks > .ask{min-width:0}
+/* editor colours: highlighted copy under a transparent textarea */
+.ed-hl{position:absolute; inset:0; margin:0; padding:12px 12px 12px 3.9em; border:0; font:500 .88rem/1.5 var(--mono); white-space:pre; tab-size:4; overflow:hidden; color:var(--ink); pointer-events:none; z-index:0}
+.ed textarea{position:relative; z-index:1; color:transparent; -webkit-text-fill-color:transparent; caret-color:var(--ink)}
+.ed textarea::selection{background:var(--accent-soft); color:transparent}
+.ed-gut{z-index:2}
+.ed-gut, .ed-hl{padding-bottom:48px}
 </style>
 </head>
 <body>
@@ -1521,13 +1527,14 @@ async function judgeRun(code, inputs){
 }
 const sameOut = (a, b) => { const x = a.trim().split(/\s+/), y = b.trim().split(/\s+/); return x.length === y.length && x.every((t, i) => t === y[i]); };
 function Editor(host, key){
-  host.innerHTML = '<div class="ed"><pre class="ed-gut" aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Код решения на C++. Tab — отступ, Esc — выйти из редактора"></textarea></div>';
-  const ta = $('textarea', host), gut = $('.ed-gut', host);
+  host.innerHTML = '<div class="ed"><pre class="ed-gut" aria-hidden="true"></pre><pre class="ed-hl" aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Код решения на C++. Tab — отступ, Esc — выйти из редактора"></textarea></div>';
+  const ta = $('textarea', host), gut = $('.ed-gut', host), hl = $('.ed-hl', host);
+  const sync = () => { gut.scrollTop = hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft; };
   ta.value = store.get(key) ?? TEMPLATE;
-  const lines = () => { gut.textContent = Array.from({ length: ta.value.split('\n').length }, (_, i) => i + 1).join('\n'); gut.scrollTop = ta.scrollTop; };
+  const lines = () => { const L = ta.value.split('\n'); gut.textContent = L.map((_, i) => i + 1).join('\n'); hl.innerHTML = L.map(hlLine).join('\n') + '\n '; sync(); };
   const insert = t => { ta.setRangeText(t, ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); };
   ta.addEventListener('input', () => { lines(); store.set(key, ta.value); });
-  ta.addEventListener('scroll', () => { gut.scrollTop = ta.scrollTop; });
+  ta.addEventListener('scroll', sync);
   ta.addEventListener('keydown', e => {
     if (e.key === 'Escape') ta.blur();
     else if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); insert('    '); }
