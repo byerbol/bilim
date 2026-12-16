@@ -67,6 +67,10 @@ h1{font:800 clamp(2.4rem,6vw,4rem)/1.02 var(--display); letter-spacing:-.02em; m
 .card.olymp .big{color:#c74375; display:flex}
 .card.olymp .big svg{width:3rem; height:3rem}
 .card.olymp:hover{border-color:#c74375}
+.card.basics{border-color:#0f8b7e; background:linear-gradient(160deg,var(--surface) 55%,rgba(15,139,126,.14))}
+.card.basics .big{color:#0f8b7e; display:flex}
+.card.basics .big svg{width:3rem; height:3rem}
+.card.basics:hover{border-color:#0f8b7e}
 .card .go{margin-top:auto; padding-top:10px; font:600 .85rem var(--mono); color:var(--accent)}
 .lessons{display:grid; gap:12px}
 .lessons .card{flex-direction:row; align-items:center; justify-content:space-between; gap:16px}
@@ -96,6 +100,12 @@ code{font-family:var(--mono); font-size:.9em; background:var(--accent-soft); pad
   let data = null;
   const TROPHY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a4 4 0 0 1-4 4M7 5H4v2a4 4 0 0 0 4 4"/></svg>';
 
+  const CODE_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>';
+  const FLAT = {
+    olympiad: { cls:'olymp', icon:TROPHY, name:'Olympiad · Олимпиада', crumb:'Olympiad', sub:'Olympiad programming in C++. No weeks: each topic is one presentation.', none:'No olympiad topics yet.' },
+    basics: { cls:'basics', icon:CODE_IC, name:'Основы программирования · C++ и Python', crumb:'Programming basics', sub:'Programming basics in C++ and Python. Each topic is one presentation; switch the language inside the lesson.', none:'No topics yet.' }
+  };
+
   function weekHref(g, w){
     return w.lessons.length === 1 ? encodeURI(w.lessons[0].file) : `#grade-${g.grade}-week-${w.week}`;
   }
@@ -107,24 +117,26 @@ code{font-family:var(--mono); font-size:.9em; background:var(--accent-soft); pad
   function home(){
     head('Bilim · Informatics', 'Choose your grade', "Pick a grade, then a week, to open that week's lesson presentation.");
     crumbs([['All grades', '#']]);
-    const topics = data.olympiad || [];
     $('view').innerHTML = `<div class="grid">${data.grades.map((g, i) => {
       const n = g.weeks.reduce((a, w) => a + w.lessons.length, 0);
       return `<a class="card${n ? '' : ' empty'}" style="--i:${i}" href="#grade-${g.grade}"${n ? '' : ' aria-disabled="true" tabindex="-1"'}>
         <span class="big">${g.grade}</span><span class="name">Grade ${g.grade}</span>
         <span class="meta">${n ? plural(n, 'lesson') : 'No lessons yet'}</span>${n ? '<span class="go">Open →</span>' : ''}</a>`;
     }).join('')}
-      <a class="card olymp${topics.length ? '' : ' empty'}" style="--i:${data.grades.length}" href="#olympiad"${topics.length ? '' : ' aria-disabled="true" tabindex="-1"'}>
-        <span class="big">${TROPHY}</span><span class="name">Olympiad · Олимпиада</span>
-        <span class="meta">${topics.length ? plural(topics.length, 'topic') : 'No topics yet'}</span>${topics.length ? '<span class="go">Open →</span>' : ''}</a></div>`;
+      ${Object.entries(FLAT).map(([key, f], k) => {
+        const topics = data[key] || [];
+        return `<a class="card ${f.cls}${topics.length ? '' : ' empty'}" style="--i:${data.grades.length + k}" href="#${key}"${topics.length ? '' : ' aria-disabled="true" tabindex="-1"'}>
+        <span class="big">${f.icon}</span><span class="name">${f.name}</span>
+        <span class="meta">${topics.length ? plural(topics.length, 'topic') : 'No topics yet'}</span>${topics.length ? '<span class="go">Open →</span>' : ''}</a>`;
+      }).join('')}</div>`;
   }
-  function olympiad(){
-    const topics = data.olympiad || [];
-    head('Olympiad · Олимпиада', 'Choose a topic', 'Olympiad programming in C++. No weeks: each topic is one presentation.');
-    crumbs([['All grades', '#'], ['Olympiad', '']]);
+  function flat(key){
+    const f = FLAT[key], topics = data[key] || [];
+    head(f.name, 'Choose a topic', f.sub);
+    crumbs([['All grades', '#'], [f.crumb, '']]);
     $('view').innerHTML = topics.length ? `<div class="lessons">${topics.map((l, i) => `
       <a class="card" style="--i:${i}" href="${encodeURI(l.file)}"><span class="name">${esc(l.title)}</span><span class="go">Open →</span></a>`).join('')}</div>`
-      : '<p class="msg">No olympiad topics yet.</p>';
+      : `<p class="msg">${f.none}</p>`;
   }
   function grade(g){
     head(`Grade ${g.grade}`, 'Choose a week', 'Each week opens its lesson presentation.');
@@ -145,7 +157,8 @@ code{font-family:var(--mono); font-size:.9em; background:var(--accent-soft); pad
   }
   function route(){
     if (!data) return;
-    if (location.hash === '#olympiad') return olympiad();
+    const key = location.hash.slice(1);
+    if (FLAT[key]) return flat(key);
     const m = location.hash.match(/^#grade-(\d+)(?:-week-(\d+))?$/);
     const g = m && data.grades.find(x => x.grade === +m[1]);
     if (!g) return home();
