@@ -1537,6 +1537,31 @@ async function judgeRun(code, inputs, onWait){
   }
 }
 const sameOut = (a, b) => { const x = a.trim().split(/\s+/), y = b.trim().split(/\s+/); return x.length === y.length && x.every((t, i) => t === y[i]); };
+/* auto-closing brackets and quotes: ( [ { " ' — runs before the editor's own key handler */
+const PAIRS = { '(':')', '[':']', '{':'}', '"':'"', "'":"'" };
+const CLOSERS = new Set([')', ']', '}', '"', "'"]);
+function autoPairs(ta){
+  ta.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    const a = ta.selectionStart, b = ta.selectionEnd, v = ta.value, prev = v[a - 1] || '', next = v[b] || '', k = e.key;
+    const done = p => { if (p !== undefined) ta.setSelectionRange(p, p); e.preventDefault(); e.stopImmediatePropagation(); ta.dispatchEvent(new Event('input')); };
+    if (a !== b) {
+      if (PAIRS[k]) { ta.setRangeText(k + v.slice(a, b) + PAIRS[k], a, b, 'end'); ta.setSelectionRange(a + 1, b + 1); done(); }
+      return;
+    }
+    if (CLOSERS.has(k) && next === k) return done(a + 1);                  // type over an auto-inserted closer
+    if (PAIRS[k]) {
+      if (!/^$|[\s)\]};,:]/.test(next)) return;                             // only before a space, a closer or the line end
+      if ((k === '"' || k === "'") && /[\w\\]/.test(prev)) return;          // don't pair quotes right after a letter or a backslash
+      ta.setRangeText(k + PAIRS[k], a, b, 'start'); return done(a + 1);
+    }
+    if (k === 'Backspace' && PAIRS[prev] && PAIRS[prev] === next) { ta.setRangeText('', a - 1, a + 1, 'start'); return done(a - 1); }
+    if (k === 'Enter' && PAIRS[prev] && PAIRS[prev] === next && prev !== '"' && prev !== "'") {
+      const ind = v.slice(v.lastIndexOf('\n', a - 1) + 1, a).match(/^[ \t]*/)[0];
+      ta.setRangeText('\n' + ind + '    \n' + ind, a, b, 'start'); return done(a + 1 + ind.length + 4);
+    }
+  });
+}
 function Editor(host, key){
   host.innerHTML = '<div class="ed"><pre class="ed-gut" aria-hidden="true"></pre><pre class="ed-hl" aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Код решения на C++. Tab — отступ, Esc — выйти из редактора"></textarea></div>';
   const ta = $('textarea', host), gut = $('.ed-gut', host), hl = $('.ed-hl', host);
@@ -1546,6 +1571,7 @@ function Editor(host, key){
   const insert = t => { ta.setRangeText(t, ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); };
   ta.addEventListener('input', () => { lines(); store.set(key, ta.value); });
   ta.addEventListener('scroll', sync);
+  autoPairs(ta);
   ta.addEventListener('keydown', e => {
     if (e.key === 'Escape') ta.blur();
     else if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); insert('    '); }
