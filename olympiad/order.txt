@@ -1,3 +1,4 @@
 # Порядок тем олимпиады: одно имя файла на строку
 time-complexity.html
 prefix-sums-binary-search.html
+sqrt-decomposition.html
