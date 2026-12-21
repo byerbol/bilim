@@ -628,12 +628,17 @@ pre.code[data-code="hash"]{max-height:max(360px, calc(100vh - 285px))}
           <div class="ans" hidden>Тогда a = 0, и «a», «aa», «aaa» дают один и тот же хеш 0: ведущие «нули» не меняют число. С кодами от 1 такого не бывает.</div>
         </div>
         <div class="ask">
-          <p class="ask-q"><b>2.</b> Почему <code>long long</code>? Хватит ли его для <code>h[l] * pw[r - l]</code>?</p>
+          <p class="ask-q"><b>2.</b> Почему в <code>get</code> умножаем <code>h[l]</code> на <code>pw[r - l]</code>, а не вычитаем просто <code>h[l]</code>?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden>После первых l букв пришло ещё r − l букв, и каждая умножила всё прежнее на p. Значит, внутри <code>h[r]</code> часть <code>h[l]</code> сдвинута на r − l разрядов. На цифрах (p = 10), кусок [2, 5) из 31415…: 31415 − 31 = 31384 — ерунда, а 31415 − 31·10<sup>3</sup> = <b>415</b> — ровно цифры куска.</div>
+        </div>
+        <div class="ask">
+          <p class="ask-q"><b>3.</b> Почему <code>long long</code>? Хватит ли его для <code>h[l] * pw[r - l]</code>?</p>
           <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
           <div class="ans" hidden>Оба множителя меньше M ≈ 10<sup>9</sup>, произведение меньше 10<sup>18</sup>, а <code>long long</code> держит до 9·10<sup>18</sup>. В <code>int</code> (до 2·10<sup>9</sup>) произведение переполнится.</div>
         </div>
         <div class="ask">
-          <p class="ask-q"><b>3.</b> Сколько действий делает программа при n = 2·10<sup>5</sup>?</p>
+          <p class="ask-q"><b>4.</b> Сколько действий делает программа при n = 2·10<sup>5</sup>?</p>
           <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
           <div class="ans" hidden>n шагов на префиксы и степени, m — на хеш t, и n − m + 1 вызовов <code>get</code> по O(1). Всего около <b>5·10<sup>5</sup></b> действий — мгновенно, на любом тесте.</div>
         </div>
