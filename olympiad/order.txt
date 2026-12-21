@@ -3,3 +3,4 @@ time-complexity.html
 prefix-sums-binary-search.html
 sqrt-decomposition.html
 mo-algorithm.html
+string-hashing.html

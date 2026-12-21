@@ -1,0 +1,1560 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Хеширование строк</title>
+<script>try{var t=localStorage.getItem('bilim-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one slide per screen on graph paper; explanation left, code or a live demo right; stacks to one column on phones */
+:root{
+  --paper:#edf3ef; --grid:rgba(31,94,70,.075); --surface:#ffffff; --ink:#132d27; --muted:#526d66; --line:#cad9d2;
+  --accent:#17804f; --accent-ink:#ffffff; --accent-soft:#d3ecdf; --blue:#2559c9; --ok:#137a3a; --bad:#b42318; --bad-soft:#fde4e1; --ok-soft:#dcf3e4;
+  --gridline:#dde5e1; --head:#f2f6f4; --sel:#1a73e8; --sel-soft:rgba(26,115,232,.12);
+  --r0:#d9650a; --r1:#9334c9; --r2:#1a73e8; --r3:#188038; --r4:#d93025; --r5:#00897b;
+  --shadow:rgba(19,45,39,.3);
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0e1916; --grid:rgba(140,210,175,.06); --surface:#14231f; --ink:#e1eee8; --muted:#93aba3; --line:#26403a;
+    --accent:#4cc48a; --accent-ink:#06201a; --accent-soft:#173b2d; --blue:#86aefc; --ok:#5fd38d; --bad:#ff8a7a; --bad-soft:#3a1d1a; --ok-soft:#173b2a;
+    --gridline:#29403a; --head:#182b26; --sel:#8ab4f8; --sel-soft:rgba(138,180,248,.16);
+    --r0:#ffa95e; --r1:#d29bff; --r2:#8ab4f8; --r3:#6fd49a; --r4:#ff8a7a; --r5:#5fd6c6;
+    --shadow:rgba(0,0,0,.6); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+    --paper:#0e1916; --grid:rgba(140,210,175,.06); --surface:#14231f; --ink:#e1eee8; --muted:#93aba3; --line:#26403a;
+    --accent:#4cc48a; --accent-ink:#06201a; --accent-soft:#173b2d; --blue:#86aefc; --ok:#5fd38d; --bad:#ff8a7a; --bad-soft:#3a1d1a; --ok-soft:#173b2a;
+    --gridline:#29403a; --head:#182b26; --sel:#8ab4f8; --sel-soft:rgba(138,180,248,.16);
+    --r0:#ffa95e; --r1:#d29bff; --r2:#8ab4f8; --r3:#6fd49a; --r4:#ff8a7a; --r5:#5fd6c6;
+    --shadow:rgba(0,0,0,.6); color-scheme:dark;
+  }
+:root[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box}
+html{height:100%}
+body{
+  margin:0; height:100%; display:flex; flex-direction:column; overflow:hidden;
+  background-color:var(--paper); color:var(--ink); font:400 1.06rem/1.55 var(--body);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;
+}
+h1,h2,h3{font-family:var(--display); line-height:1.05; margin:0; text-wrap:balance; letter-spacing:-.015em}
+h1{font-size:clamp(2.6rem,6.4vw,4.8rem); font-weight:800}
+h2{font-size:clamp(1.8rem,3.6vw,2.7rem); font-weight:700}
+h3{font-size:1.2rem; font-weight:700}
+p{margin:0}
+code{font-family:var(--mono); font-size:.92em; background:var(--accent-soft); padding:.08em .35em; border-radius:5px}
+h2 code{background:none; padding:0; font-size:.86em; color:var(--accent)}
+.hl{color:var(--accent)}
+a{color:var(--accent)}
+
+.theme-btn{display:inline-flex; align-items:center; gap:6px; height:38px; padding:0 13px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font:600 .82rem var(--body); cursor:pointer; flex:none}
+.theme-btn:hover{border-color:var(--accent); color:var(--accent)}
+.theme-btn svg{width:17px; height:17px; flex:none}
+@media (max-width:780px){ .bar .theme-btn span{display:none} .bar .theme-btn{padding:0; width:38px; justify-content:center} }
+/* deck */
+.deck{position:relative; flex:1; min-height:0}
+.slide{position:absolute; inset:0; overflow-y:auto; overflow-x:hidden; opacity:0; visibility:hidden; transform:translateX(40px);
+  transition:opacity .45s ease, transform .55s cubic-bezier(.2,.7,.2,1), visibility 0s linear .55s}
+.slide.before{transform:translateX(-40px)}
+.slide.active{opacity:1; visibility:visible; transform:none; transition:opacity .45s ease, transform .55s cubic-bezier(.2,.7,.2,1)}
+.slide-inner{max-width:1200px; margin:0 auto; min-height:100%; padding-block:clamp(24px,5vh,56px) 40px;
+  padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex; flex-direction:column; gap:26px; justify-content:center}
+.slide.active .slide-inner > *, .slide.active .split > *{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+.slide.active .slide-inner > *:nth-child(2), .slide.active .split > *:nth-child(2){animation-delay:.12s}
+.slide.active .slide-inner > *:nth-child(3){animation-delay:.22s}
+@keyframes rise{from{opacity:0; transform:translateY(18px)} to{opacity:1; transform:none}}
+.split{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:clamp(24px,4vw,52px); align-items:start}
+.split > *{min-width:0}
+.stack{display:flex; flex-direction:column; gap:16px; min-width:0}
+.eyebrow{font:600 .78rem/1 var(--mono); text-transform:uppercase; letter-spacing:.12em; color:var(--accent)}
+.slide-head{display:flex; flex-direction:column; gap:12px}
+.lead{font-size:1.2rem; max-width:60ch}
+.muted{color:var(--muted)}
+.points{margin:0; padding-left:1.2em; display:flex; flex-direction:column; gap:9px; max-width:62ch}
+.points li::marker{color:var(--accent)}
+.note{border-left:3px solid var(--accent); padding:4px 0 4px 14px; color:var(--muted); max-width:62ch}
+.keys{font:400 .85rem var(--mono); color:var(--muted)}
+kbd{font-family:var(--mono); font-size:.85em; border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:0 6px; background:var(--surface)}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px 18px}
+
+/* objectives */
+.goals{list-style:none; margin:0; padding:0; display:grid; gap:10px; max-width:520px}
+.goals li{display:flex; gap:14px; align-items:baseline; padding:12px 16px; background:var(--surface); border:1px solid var(--line); border-radius:10px}
+.goals b{font:600 .95rem var(--mono); color:var(--accent); white-space:nowrap}
+
+/* buttons */
+.btn{font:700 .95rem/1 var(--body); border-radius:8px; padding:10px 16px; cursor:pointer; border:1px solid var(--line); background:var(--surface); color:var(--ink); display:inline-flex; align-items:center; gap:8px; transition:transform .12s, border-color .2s; text-decoration:none}
+.btn:hover{border-color:var(--accent)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.btn.small{padding:7px 12px; font-size:.85rem}
+.btn svg{width:16px; height:16px}
+:focus-visible{outline:3px solid var(--blue); outline-offset:2px}
+.row{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+
+/* errors */
+.errlist{list-style:none; margin:0; padding:0; display:grid; gap:10px}
+.errlist li{display:grid; grid-template-columns:6.5rem minmax(0,1fr); gap:12px; align-items:baseline; padding:10px 14px; background:var(--surface); border:1px solid var(--line); border-radius:10px}
+.errlist b{font:700 .95rem var(--mono); color:var(--bad)}
+
+/* quiz */
+.quiz{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px}
+.q{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:12px; min-width:0}
+.opts{display:flex; flex-direction:column; gap:8px}
+.opt{text-align:left; font:400 .98rem var(--body); padding:10px 12px; border-radius:8px; border:1px solid var(--line); background:transparent; color:var(--ink); cursor:pointer}
+.opt:hover{border-color:var(--accent)}
+.opt.right{background:var(--ok-soft); border-color:var(--ok); font-weight:700}
+.opt.wrong{background:var(--bad-soft); border-color:var(--bad)}
+.opt code{background:none; padding:0}
+.why{font-size:.95rem; color:var(--muted)}
+.why b{color:var(--ok)}
+
+/* practice */
+.howto{counter-reset:s; list-style:none; margin:0; padding:0; display:grid; gap:12px; max-width:62ch}
+.howto li{counter-increment:s; display:grid; grid-template-columns:2.2rem minmax(0,1fr); gap:12px; align-items:start}
+.howto li::before{content:counter(s); font:800 1.1rem/2.2rem var(--display); width:2.2rem; height:2.2rem; text-align:center; border-radius:50%; background:var(--accent); color:var(--accent-ink)}
+.tasklist{list-style:none; margin:0; padding:0; display:grid; gap:8px}
+.tasklist button{width:100%; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; text-align:left; padding:12px 14px; border-radius:10px; border:1px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer; font:700 1rem var(--body)}
+.tasklist button:hover{border-color:var(--accent)}
+.chips{display:flex; flex-wrap:wrap; gap:6px}
+.chip{font:600 .74rem/1 var(--mono); padding:5px 8px; border-radius:999px; background:var(--accent-soft); color:var(--ink)}
+.site-link{display:flex; flex-direction:column; gap:8px; padding:16px 18px; border-radius:12px; border:2px solid var(--accent); background:var(--accent-soft); color:var(--ink); text-decoration:none; transition:transform .15s}
+.site-link:hover{transform:translateY(-2px)}
+.site-link b{font:800 clamp(1.2rem,2.6vw,1.6rem)/1.1 var(--display); color:var(--accent); overflow-wrap:anywhere}
+.task .slide-head{flex-direction:row; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap}
+.task .steps{margin:0; padding-left:1.2em; display:grid; gap:6px}
+details.hint{border:1px dashed var(--line); border-radius:10px; padding:10px 14px; background:var(--surface)}
+details.hint summary{cursor:pointer; font-weight:700; color:var(--accent)}
+details.hint p{margin-top:8px}
+.results{list-style:none; margin:0; padding:0; display:grid; gap:8px}
+.results li{display:grid; grid-template-columns:1.6rem minmax(0,1fr); gap:8px; align-items:start; padding:10px 12px; border-radius:8px; background:var(--surface); border:1px solid var(--line)}
+.results li.ok{border-color:var(--ok); background:var(--ok-soft)}
+.results li.no{border-color:var(--bad); background:var(--bad-soft)}
+.results .ic{font:800 1rem/1.4 var(--display)}
+.results li.ok .ic{color:var(--ok)} .results li.no .ic{color:var(--bad)}
+.results small{display:block; color:var(--muted); font-size:.9rem}
+.win{font:800 1.3rem var(--display); color:var(--ok)}
+.machine{max-width:100%; height:auto}
+.mq{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
+
+/* summary */
+.table-wrap{overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:var(--surface)}
+table.sum{border-collapse:collapse; width:100%; min-width:460px}
+.sum th,.sum td{text-align:left; padding:9px 14px; border-bottom:1px solid var(--line); vertical-align:top}
+.sum th{font:600 .75rem var(--mono); text-transform:uppercase; letter-spacing:.08em; color:var(--muted)}
+.sum tr:last-child td{border-bottom:0}
+.sum td code{background:none; padding:0; color:var(--accent); font-weight:600; white-space:nowrap}
+.terms{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 24px; font-size:.95rem}
+.terms b{color:var(--ink)}
+.terms span{color:var(--muted)}
+
+/* bottom bar */
+.bar{display:flex; align-items:center; gap:14px; padding-block:10px; padding-left:max(16px,env(safe-area-inset-left,0px)); padding-right:max(16px,env(safe-area-inset-right,0px)); background:var(--surface); border-top:1px solid var(--line)}
+.nav-btn{width:44px; height:44px; flex:none; border-radius:50%; border:1px solid var(--line); background:var(--paper); color:var(--ink); cursor:pointer; display:grid; place-items:center}
+.nav-btn:hover{border-color:var(--accent); color:var(--accent)}
+.nav-btn:disabled{opacity:.35; cursor:default}
+.nav-btn svg{width:20px; height:20px}
+.bar-mid{flex:1; min-width:4.5rem; display:flex; flex-direction:column; gap:6px}
+.bar-title{display:flex; gap:12px; align-items:baseline; font-size:.92rem; min-width:0}
+#count{font:600 .82rem var(--mono); color:var(--accent); font-variant-numeric:tabular-nums; flex:none}
+#stitle{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--muted)}
+.progress{height:4px; border-radius:4px; background:var(--accent-soft); overflow:hidden}
+.progress span{display:block; height:100%; width:0; background:var(--accent); transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.home-link{font:600 .8rem var(--mono); color:var(--muted); text-decoration:none; flex:none}
+.speed{display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; flex:none}
+.speed button{border:0; background:transparent; color:var(--muted); font:600 .8rem var(--body); padding:8px 10px; cursor:pointer}
+.speed button + button{border-left:1px solid var(--line)}
+.speed button:hover{color:var(--ink)}
+.speed button[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink)}
+.speed-label{font:600 .72rem var(--mono); color:var(--muted); text-transform:uppercase; letter-spacing:.08em; flex:none}
+@media (max-width:900px){ .speed-label{display:none} }
+@media (max-width:620px){ .speed button{padding:8px 6px; font-size:.72rem} }
+.home-link:hover{color:var(--accent)}
+
+@media (max-width:960px){
+  .split{grid-template-columns:minmax(0,1fr)}
+  .quiz{grid-template-columns:minmax(0,1fr)}
+  .slide-inner{justify-content:flex-start}
+}
+@media (max-width:620px){
+  #stitle,.home-link{display:none}
+  .terms{grid-template-columns:minmax(0,1fr)}
+  .errlist li{grid-template-columns:minmax(0,1fr); gap:2px}
+  .mq{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  .slide,.slide.active{transition:none; transform:none}
+  .slide.active .slide-inner > *, .slide.active .split > *, .refgrid td{animation:none}
+}
+
+
+/* ---------- olympiad · fuchsia rose palette (shared with prefix sums lesson) ---------- */
+:root{
+  --paper:#f8f1f4; --grid:rgba(160,40,95,.06); --surface:#ffffff; --ink:#22141b; --muted:#6e5562; --line:#ead6df;
+  --accent:#b8336a; --accent-ink:#ffffff; --accent-soft:#f8dbe7; --blue:#1f5fbf; --head:#fbf3f6;
+  --lo:#c62828; --lo-soft:#fde3e1; --hi:#1b7f3b; --hi-soft:#dcf3e4; --mid:#1f5fbf; --mid-soft:#dde8fb;
+  --code-bg:#fffafc; --c-kw:#8a3ffc; --c-ty:#0b7a75; --c-num:#b8336a; --c-str:#1a7f37; --c-com:#8a7480; --c-pre:#9c2f8f; --c-fn:#1a5fb4;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#150e12; --grid:rgba(255,130,190,.05); --surface:#1f141a; --ink:#f3e6ec; --muted:#b89dab; --line:#3d2832;
+    --accent:#f27aae; --accent-ink:#2a0816; --accent-soft:#3c1a2a; --blue:#8ab4f8; --head:#26171f;
+    --lo:#ff8a7a; --lo-soft:#3d1f1b; --hi:#6fd49a; --hi-soft:#173b2a; --mid:#8ab4f8; --mid-soft:#1f2c45;
+    --code-bg:#180f14; --c-kw:#c8a2ff; --c-ty:#5fd6c6; --c-num:#f27aae; --c-str:#7ee2a0; --c-com:#968491; --c-pre:#e39ae0; --c-fn:#8ab4f8;
+  }
+}
+:root[data-theme="dark"]{
+    --paper:#150e12; --grid:rgba(255,130,190,.05); --surface:#1f141a; --ink:#f3e6ec; --muted:#b89dab; --line:#3d2832;
+    --accent:#f27aae; --accent-ink:#2a0816; --accent-soft:#3c1a2a; --blue:#8ab4f8; --head:#26171f;
+    --lo:#ff8a7a; --lo-soft:#3d1f1b; --hi:#6fd49a; --hi-soft:#173b2a; --mid:#8ab4f8; --mid-soft:#1f2c45;
+    --code-bg:#180f14; --c-kw:#c8a2ff; --c-ty:#5fd6c6; --c-num:#f27aae; --c-str:#7ee2a0; --c-com:#968491; --c-pre:#e39ae0; --c-fn:#8ab4f8;
+}
+.wide-l{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+.wide-r{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+@media (max-width:960px){ .wide-l,.wide-r{grid-template-columns:minmax(0,1fr)} }
+
+/* Home button, top right of every slide */
+.slide-inner{position:relative; padding-top:calc(clamp(24px,5vh,56px) + 34px)}
+.home-btn{position:absolute; top:12px; right:max(16px,env(safe-area-inset-right,0px)); z-index:5; display:inline-flex; gap:7px; align-items:center;
+  padding:7px 14px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font:600 .85rem var(--body); text-decoration:none;
+  box-shadow:0 4px 14px -8px var(--shadow)}
+.home-btn svg{width:17px; height:17px}
+.home-btn:hover{border-color:var(--accent); color:var(--accent)}
+
+/* code */
+.code{position:relative; margin:0; background:var(--code-bg); border:1px solid var(--line); border-radius:12px; padding:14px 0; overflow-x:auto;
+  font:400 .86rem/1.6 var(--mono); color:var(--ink); tab-size:4}
+.code .ln{display:block; padding:0 16px 0 3.2em; position:relative; white-space:pre; min-height:1.6em; transition:background calc(.2s * var(--sp))}
+.code .ln::before{content:attr(data-n); position:absolute; left:0; width:2.3em; text-align:right; color:var(--c-com); opacity:.7}
+.code.nonum .ln{padding-left:16px} .code.nonum .ln::before{display:none}
+.code .ln.on{background:var(--mid-soft); box-shadow:inset 3px 0 var(--mid)}
+.code .ln.click{cursor:pointer} .code .ln.click:hover{background:var(--accent-soft)}
+.code .ln.pick{background:var(--lo-soft); box-shadow:inset 3px 0 var(--lo)}
+.code .ln.cur{background:var(--accent-soft); box-shadow:inset 3px 0 var(--accent)}
+.t-kw{color:var(--c-kw); font-weight:600} .t-ty{color:var(--c-ty)} .t-num{color:var(--c-num)} .t-str{color:var(--c-str)}
+.t-com{color:var(--c-com); font-style:italic} .t-pre{color:var(--c-pre)} .t-fn{color:var(--c-fn)}
+.code-wrap{position:relative}
+.code-wrap .copy{position:absolute; top:8px; right:8px; z-index:2}
+.io{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.io .code{padding:10px 0; font-size:.82rem}
+.io b{font:600 .72rem var(--mono); text-transform:uppercase; letter-spacing:.08em; color:var(--muted); display:block; margin-bottom:4px}
+.explain{min-height:4.6em; padding:12px 16px; border-radius:10px; background:var(--surface); border:1px solid var(--line)}
+.explain b{color:var(--accent)}
+.tabs{display:flex; gap:6px; flex-wrap:wrap}
+.tab{font:600 .85rem var(--mono); padding:7px 12px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+
+/* arrays */
+.arr{display:flex; gap:6px; flex-wrap:nowrap; align-items:flex-end; overflow-x:auto; padding:22px 2px 4px}
+.arr-row{display:grid; grid-template-columns:4.6rem minmax(0,1fr); gap:10px; align-items:end}
+.arr-row > b{font:600 .85rem var(--mono); color:var(--muted); padding-bottom:22px; text-align:right}
+.cell{position:relative; flex:none; width:46px; display:flex; flex-direction:column; align-items:center; gap:4px}
+.cell .v{width:46px; height:46px; display:grid; place-items:center; border-radius:9px; border:1.5px solid var(--line); background:var(--surface);
+  font:600 1.02rem var(--mono); transition:background calc(.25s * var(--sp)), border-color calc(.25s * var(--sp)), transform calc(.25s * var(--sp)), opacity calc(.25s * var(--sp))}
+.cell .i{font:400 .72rem var(--mono); color:var(--muted)}
+.cell .ptr{position:absolute; top:-20px; font:700 .78rem var(--mono); color:var(--mid); white-space:nowrap}
+.cell.ghost .v{border-style:dashed; color:var(--muted); background:transparent; font-size:.8rem}
+.cell.hl .v{background:var(--accent-soft); border-color:var(--accent)}
+.cell.sel .v{background:var(--hi-soft); border-color:var(--hi)}
+.cell.lo .v{background:var(--lo-soft); border-color:var(--lo)}
+.cell.hi .v{background:var(--hi-soft); border-color:var(--hi)}
+.cell.mid .v{outline:3px solid var(--mid); outline-offset:2px}
+.cell.pop .v{transform:scale(1.12)}
+.cell.empty .v{color:transparent}
+.cell.dim .v{opacity:.35}
+.cell.minus .v{background:var(--lo-soft); border-color:var(--lo)}
+.cell.plus .v{background:var(--hi-soft); border-color:var(--hi)}
+.cell.found .v{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.cell.click{cursor:pointer}
+.eq{font:600 1.05rem var(--mono); min-height:1.6em; padding:10px 14px; border-radius:10px; background:var(--surface); border:1px solid var(--line); overflow-x:auto; white-space:nowrap}
+.eq .p{color:var(--hi)} .eq .m{color:var(--lo)} .eq .r{color:var(--accent)}
+.legend{display:flex; flex-wrap:wrap; gap:14px; font-size:.88rem; color:var(--muted)}
+.legend span{display:inline-flex; gap:6px; align-items:center}
+.legend i{width:14px; height:14px; border-radius:4px; border:1.5px solid; display:inline-block}
+.legend .lo{background:var(--lo-soft); border-color:var(--lo)} .legend .hi{background:var(--hi-soft); border-color:var(--hi)}
+.legend .mid{border-color:var(--mid)} .legend .hl{background:var(--accent-soft); border-color:var(--accent)}
+
+/* stacked bar for a range sum */
+.bars{display:flex; height:40px; border-radius:8px; overflow:hidden; border:1px solid var(--line); background:var(--surface)}
+.bars span{display:grid; place-items:center; font:600 .78rem var(--mono); border-right:1px solid var(--surface); transition:flex-grow calc(.3s * var(--sp)), background calc(.3s * var(--sp))}
+.bars span.m{background:var(--lo-soft); color:var(--lo)} .bars span.p{background:var(--hi-soft); color:var(--hi)} .bars span.o{background:transparent; color:var(--muted); opacity:.5}
+.ctl{display:grid; grid-template-columns:auto minmax(0,1fr) 2.4rem; gap:10px; align-items:center; font:600 .9rem var(--mono)}
+.ctl input[type=range]{width:100%; accent-color:var(--accent)}
+.ctl output{color:var(--accent); text-align:right}
+
+/* operations calculator */
+.ops{display:grid; gap:10px}
+.opsrow{display:grid; grid-template-columns:8.6rem minmax(0,1fr); gap:10px; align-items:center}
+.opsrow .bar{height:28px; border-radius:6px; background:var(--accent-soft); position:relative; overflow:hidden}
+.opsrow .bar i{position:absolute; inset:0 auto 0 0; transition:width calc(.35s * var(--sp))}
+.opsrow .bar i.n{background:var(--lo); opacity:.4} .opsrow .bar i.f{background:var(--hi); opacity:.4}
+.opsrow .bar em{position:absolute; left:10px; top:50%; transform:translateY(-50%); font:600 .8rem var(--mono); font-style:normal; color:var(--ink)}
+.verdict{font-weight:700} .verdict.ok{color:var(--hi)} .verdict.no{color:var(--lo)}
+.ctl select{font:600 .9rem var(--mono); padding:6px 8px; border-radius:8px; border:1px solid var(--line); background:var(--surface); color:var(--ink)}
+
+/* guess game */
+.line100{position:relative; height:46px; border-radius:10px; border:1px solid var(--line); background:var(--hi-soft); overflow:hidden}
+.line100 .cut{position:absolute; top:0; bottom:0; background:var(--lo-soft); transition:left calc(.3s * var(--sp)), width calc(.3s * var(--sp))}
+.line100 .mk{position:absolute; top:0; bottom:0; width:2px; background:var(--mid)}
+.line100 .lab{position:absolute; bottom:4px; font:600 .7rem var(--mono); color:var(--muted)}
+.guess-in{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+.guess-in input,.num-in{width:6.5rem; font:600 1.05rem var(--mono); padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:var(--surface); color:var(--ink)}
+.hist{list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:6px}
+.hist li{font:600 .82rem var(--mono); padding:5px 9px; border-radius:999px; background:var(--surface); border:1px solid var(--line)}
+.hist li.up{border-color:var(--mid)} .hist li.down{border-color:var(--lo)} .hist li.win{background:var(--hi-soft); border-color:var(--hi)}
+.big-msg{font:800 1.3rem var(--display); min-height:1.6em}
+
+/* binary search log */
+.log{list-style:none; margin:0; padding:0; display:grid; gap:4px; font:400 .84rem var(--mono); max-height:210px; overflow:auto}
+.log li{padding:5px 10px; border-radius:6px; background:var(--surface); border:1px solid var(--line)}
+.log li b{color:var(--accent)}
+
+/* diplomas board */
+.board-wrap{display:grid; grid-template-columns:minmax(0,1fr) 190px; gap:16px; align-items:start}
+.board{width:190px; height:190px; border:1px solid var(--line); border-radius:10px; background:var(--surface); display:grid; place-items:center}
+.board svg{width:170px; height:170px}
+@media (max-width:620px){ .board-wrap{grid-template-columns:minmax(0,1fr)} }
+
+/* worms */
+.worms{display:flex; flex-wrap:wrap; gap:3px}
+.worms i{width:20px; height:20px; border-radius:5px; display:grid; place-items:center; font:600 .6rem var(--mono); font-style:normal; color:#fff; opacity:.85}
+.worms i.q{outline:3px solid var(--ink); outline-offset:1px; opacity:1; transform:scale(1.15)}
+.p0{background:#d9650a} .p1{background:#9334c9} .p2{background:#1a73e8} .p3{background:#188038} .p4{background:#c2185b} .p5{background:#00897b}
+
+/* inputs in practice tasks */
+.fillrow{display:flex; gap:6px; flex-wrap:wrap}
+.fillrow label{display:flex; flex-direction:column; align-items:center; gap:4px; font:400 .72rem var(--mono); color:var(--muted)}
+.fillrow input{width:52px; height:44px; text-align:center; font:600 1rem var(--mono); border-radius:8px; border:1.5px solid var(--line); background:var(--surface); color:var(--ink)}
+.fillrow input.good{border-color:var(--hi); background:var(--hi-soft)} .fillrow input.badv{border-color:var(--lo); background:var(--lo-soft)}
+.qa{display:grid; gap:8px}
+.qa label{display:grid; grid-template-columns:minmax(0,1fr) 6.5rem; gap:10px; align-items:center; font:600 .95rem var(--mono)}
+.qa input{font:600 1rem var(--mono); padding:7px 10px; border-radius:8px; border:1.5px solid var(--line); background:var(--surface); color:var(--ink); width:100%}
+.qa input.good{border-color:var(--hi); background:var(--hi-soft)} .qa input.badv{border-color:var(--lo); background:var(--lo-soft)}
+.given{font:600 .95rem var(--mono); padding:10px 14px; border-radius:10px; background:var(--surface); border:1px solid var(--line); overflow-x:auto; white-space:nowrap}
+.done-mark{font:700 .8rem var(--mono); color:var(--hi)}
+
+/* problems */
+.probs{display:grid; gap:10px}
+.prob{display:grid; gap:6px; padding:14px 16px; border-radius:12px; background:var(--surface); border:1px solid var(--line)}
+.prob .top{display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:baseline}
+.prob a{font:700 1.02rem var(--display); text-decoration:none}
+.prob a:hover{text-decoration:underline}
+.prob .src{font:600 .75rem var(--mono); color:var(--muted)}
+.prob details summary{cursor:pointer; font-weight:700; color:var(--accent); font-size:.92rem}
+.prob details p{margin-top:6px; font-size:.94rem}
+
+/* binary search on the answer: strip of s = 0..R */
+.strip{display:flex; gap:1px; height:30px; border-radius:6px; overflow:hidden; background:var(--line)}
+.strip i{flex:1; min-width:1px; background:var(--surface); transition:background calc(.25s * var(--sp))}
+.strip i.lo{background:var(--lo-soft)} .strip i.hi{background:var(--hi-soft)}
+.strip i.lo.k{background:var(--lo)} .strip i.hi.k{background:var(--hi)}
+.strip i.m{background:var(--mid)}
+.marks{position:relative; height:36px; font:700 .74rem var(--mono)}
+.marks span{position:absolute; top:0; white-space:nowrap; padding:0 3px}
+.marks .ml{transform:translateX(-100%); color:var(--lo); border-right:2px solid var(--lo)}
+.marks .mr{color:var(--hi); border-left:2px solid var(--hi)}
+.marks .mm{top:18px; transform:translateX(-50%); color:var(--mid)}
+
+h1{font-size:clamp(2.3rem,5vw,3.9rem)}
+
+/* problem slides: statement + editor + judge */
+.judge-split{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); align-items:start}
+.statement{gap:8px}
+.statement h3{font:700 .74rem var(--mono); text-transform:uppercase; letter-spacing:.08em; color:var(--accent); margin:8px 0 0}
+.statement p{margin:0; font-size:.98rem}
+.statement .lead{font-size:1.04rem}
+.statement .lim{font:500 .9rem var(--mono)}
+.src-link{font:600 .85rem var(--mono); white-space:nowrap}
+.sample{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.sample span, .diff span, .io-cap{display:block; margin-bottom:4px; font:700 .72rem var(--mono); color:var(--muted); text-transform:uppercase; letter-spacing:.06em}
+.io-pre{margin:0; padding:10px 12px; border-radius:10px; background:var(--code-bg); border:1px solid var(--line); font:500 .86rem/1.45 var(--mono); max-height:180px; overflow:auto; white-space:pre}
+.ed{position:relative; border:1px solid var(--line); border-radius:12px; background:var(--code-bg); overflow:hidden}
+.ed:focus-within{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+.ed-gut{position:absolute; inset:0 auto 0 0; width:3.1em; margin:0; padding:12px 8px 12px 0; text-align:right; background:var(--code-bg); border-right:1px solid var(--line); color:var(--muted); font:500 .88rem/1.5 var(--mono); overflow:hidden; user-select:none; z-index:1}
+.ed textarea{display:block; width:100%; min-height:380px; margin:0; border:0; outline:0; resize:vertical; background:transparent; color:var(--ink); padding:12px 12px 12px 3.9em; font:500 .88rem/1.5 var(--mono); white-space:pre; overflow:auto; tab-size:4}
+.own-in summary{cursor:pointer; font-weight:700; color:var(--accent); font-size:.92rem}
+.own{display:block; width:100%; min-height:110px; margin-top:6px; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:var(--code-bg); color:var(--ink); font:500 .86rem/1.45 var(--mono); resize:vertical}
+.verdicts{display:grid; gap:8px}
+.verdicts:empty{display:none}
+.tests{list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:6px}
+.tests li{padding:7px 10px; border-radius:9px; font:700 .82rem var(--mono); border:1px solid}
+.tests li.ok{background:var(--hi-soft); border-color:var(--hi); color:var(--hi)}
+.tests li.no{background:var(--lo-soft); border-color:var(--lo); color:var(--lo)}
+.tests li small{display:block; font-weight:500}
+.cerr{margin:0; padding:10px 12px; border-radius:10px; background:var(--lo-soft); color:var(--ink); font:500 .8rem/1.4 var(--mono); max-height:240px; overflow:auto; white-space:pre-wrap}
+.diff{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+.judging{display:flex; gap:10px; align-items:center; margin:0; font-weight:600}
+.spin{flex:none; width:18px; height:18px; border-radius:50%; border:3px solid var(--accent-soft); border-top-color:var(--accent); animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tiny{font-size:.82rem; margin:0}
+.prob-go{padding:0; border:0; background:none; color:var(--accent); font:700 1.05rem var(--display); text-align:left; cursor:pointer}
+.prob-go:hover{text-decoration:underline}
+.prob a.src{font:600 .75rem var(--mono); color:var(--muted)}
+@media (max-width:960px){ .judge-split, .diff{grid-template-columns:minmax(0,1fr)} .ed textarea{min-height:300px} }
+@media (max-width:620px){ .sample{grid-template-columns:minmax(0,1fr)} }
+
+/* think-first questions */
+.asks{gap:10px}
+.ask{display:grid; gap:8px; justify-items:start; padding:12px 14px; border-radius:12px; background:var(--surface); border:1px solid var(--line)}
+.ask-q{margin:0; font-size:1rem}
+.ask-q b:first-child{color:var(--accent)}
+.ask .ans{padding:10px 12px; border-radius:10px; background:var(--accent-soft); font-size:.96rem; line-height:1.45}
+.ask .ans[hidden]{display:none}
+.asks.grid2{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:start}
+.ask .ans .code-wrap{margin-top:4px}
+@media (max-width:960px){ .asks.grid2{grid-template-columns:minmax(0,1fr)} }
+.ask .ans{justify-self:stretch; min-width:0; overflow-wrap:anywhere}
+.ask .ans .code-wrap, .ask .ans pre{max-width:100%; overflow:auto}
+.asks, .asks > .ask{min-width:0}
+/* editor colours: highlighted copy under a transparent textarea */
+.ed-hl{position:absolute; inset:0; margin:0; padding:12px 12px 12px 3.9em; border:0; font:500 .88rem/1.5 var(--mono); white-space:pre; tab-size:4; overflow:hidden; color:var(--ink); pointer-events:none; z-index:0}
+.ed textarea{position:relative; z-index:1; color:transparent; -webkit-text-fill-color:transparent; caret-color:var(--ink)}
+.ed textarea::selection{background:var(--accent-soft); color:transparent}
+.ed-gut{z-index:2}
+.ed-gut, .ed-hl{padding-bottom:48px}
+
+/* ---------- time complexity lesson ---------- */
+.asks.grid3{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; align-items:start}
+.asks.grid3 .ask > .code{justify-self:stretch; font-size:.8rem; padding:10px 0}
+@media (max-width:1100px){ .asks.grid3{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:700px){ .asks.grid3{grid-template-columns:minmax(0,1fr)} }
+.judge-log{list-style:none; margin:0; padding:0; display:grid; gap:5px; font:600 .9rem var(--mono)}
+.judge-log li{display:flex; justify-content:space-between; gap:12px; padding:7px 12px; border-radius:8px; background:var(--surface); border:1px solid var(--line)}
+.judge-log li.ok span{color:var(--hi)} .judge-log li.no{border-color:var(--lo); background:var(--lo-soft)} .judge-log li.no span{color:var(--lo)}
+.race{display:grid; gap:9px}
+.race-row, .g-row{display:grid; grid-template-columns:6.4rem minmax(0,1fr) 5.4rem; gap:10px; align-items:center; font:600 .88rem var(--mono)}
+.g-row{grid-template-columns:6.4rem minmax(0,1fr) 7rem 10.5rem}
+.race-row .bar, .g-row .bar{position:relative; height:24px; border-radius:6px; background:var(--accent-soft); overflow:hidden}
+.race-row .bar i, .g-row .bar i{position:absolute; inset:0 auto 0 0; background:var(--hi); opacity:.55; transition:width calc(.6s * var(--sp)), background calc(.3s * var(--sp))}
+.race-row.over .bar i, .g-row.over .bar i{background:var(--lo)}
+.race-row em, .g-row em{font-style:normal; text-align:right}
+.g-row small{font:500 .8rem var(--body); color:var(--muted)} .g-row.over small{color:var(--lo); font-weight:600}
+.race .bar::after{content:''; position:absolute; top:0; bottom:0; left:66.6%; width:2px; background:var(--lo)}
+.sec-mark{position:absolute; top:0; bottom:0; width:2px; background:var(--lo)}
+.growth{display:grid; gap:8px}
+.race-n{font:600 1.1rem var(--mono); margin:4px 0 0} .race-n b{color:var(--accent)}
+.counter{display:flex; gap:12px; align-items:baseline; font:600 1rem var(--mono); color:var(--muted)}
+.counter b{font:700 2.2rem var(--mono); color:var(--accent); font-variant-numeric:tabular-nums}
+.num-in.wide{width:12rem}
+.cell-val{font:700 .95rem var(--mono); color:var(--accent)}
+.maxn td:last-child{min-width:7rem}
+.opsrow .bar i.t-a{background:var(--accent); opacity:.5} .opsrow .bar i.t-b{background:var(--mid); opacity:.5} .opsrow .bar i.t-c{background:var(--hi); opacity:.5}
+.seen-l{font:600 .9rem var(--mono); margin:0; color:var(--muted)}
+.seen-set i{display:inline-block; font-style:normal; margin:0 4px 4px 0; padding:3px 8px; border-radius:999px; background:var(--hi-soft); color:var(--hi); border:1px solid var(--hi)}
+.halves{display:flex; flex-wrap:wrap; gap:6px; font:600 .82rem var(--mono); min-height:2em}
+.halves span{padding:4px 8px; border-radius:8px; background:var(--surface); border:1px solid var(--line); animation:pop calc(.25s * var(--sp)) ease-out}
+.halves span.odd{border-color:var(--accent); background:var(--accent-soft)}
+.halves span.zero{color:var(--muted)}
+@keyframes pop{from{transform:scale(.7); opacity:0}}
+.pick-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:10px}
+.pick{display:grid; gap:8px; align-content:start; padding:10px; border-radius:12px; background:var(--surface); border:1px solid var(--line)}
+.pick .code{font-size:.78rem; padding:8px 0}
+.pick label{display:flex; gap:8px; align-items:center; font:600 .9rem var(--mono)}
+.qa label{grid-template-columns:minmax(0,1fr) 9.5rem}
+.task-host select{font:600 .92rem var(--mono); padding:7px 8px; border-radius:8px; border:1.5px solid var(--line); background:var(--surface); color:var(--ink); width:100%; min-width:8.5rem}
+.task-host select.good, .task-host .num-in.good{border-color:var(--hi); background:var(--hi-soft)}
+.task-host select.badv, .task-host .num-in.badv{border-color:var(--lo); background:var(--lo-soft)}
+.pick .num-in{width:7rem}
+@media (max-width:700px){ .g-row{grid-template-columns:5.6rem minmax(0,1fr) 5.6rem} .g-row small{grid-column:2 / -1} }
+.eq.wrap{white-space:normal}
+.slide.task:has(.pick-grid) .split{grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr)}
+@media (max-width:960px){ .slide.task:has(.pick-grid) .split{grid-template-columns:minmax(0,1fr)} }
+.pick-grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+
+/* ---------- string hashing: letters, prefixes, Horner table ---------- */
+.sh-arr{flex-wrap:wrap; row-gap:26px}
+.sh-arr .cell .ptr{color:var(--accent)}
+.sh-arr.sm{gap:3px}
+.sh-arr.sm .cell{width:28px}
+.sh-arr.sm .cell .v{width:28px; height:34px; font-size:.92rem; border-radius:6px; border-width:1.5px}
+.sh-arr.sm .cell .i{font-size:.62rem}
+.qchips{display:flex; flex-wrap:wrap; gap:6px}
+.qchip{font:600 .8rem var(--mono); padding:3px 8px; border-radius:999px; border:1.5px solid var(--line); color:var(--muted)}
+.qchip.on{border-color:var(--accent); background:var(--accent-soft); color:var(--accent)}
+.ctl-row{align-items:center; gap:8px; flex-wrap:wrap}
+.lbl{font:600 .9rem var(--mono); color:var(--muted)}
+.seg{display:inline-flex; border:1.5px solid var(--line); border-radius:10px; overflow:hidden; flex-wrap:wrap}
+.seg button{font:600 .9rem var(--mono); padding:6px 12px; background:var(--surface); color:var(--ink); border:0; border-right:1.5px solid var(--line); cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink)}
+.word-in{font:600 1rem var(--mono); width:8.5rem; padding:6px 10px; border-radius:8px; border:1.5px solid var(--line); background:var(--surface); color:var(--ink)}
+.word-in:focus{outline:2px solid var(--accent); outline-offset:1px}
+.num-in.wide{width:8.5rem}
+.horner-grid{display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:18px; align-items:start}
+@media (max-width:960px){ .horner-grid{grid-template-columns:minmax(0,1fr)} }
+table.sum.mini td, table.sum.mini th{padding:6px 10px; font-size:.88rem}
+table.sum.mini td{font-family:var(--mono)}
+table.sum.mini tr.pop{animation:rowIn calc(.35s * var(--sp)) ease-out}
+@keyframes rowIn{from{background:var(--accent-soft)} to{background:transparent}}
+#hornerDemo .table-wrap{max-height:15rem; overflow:auto}
+#hornerDemo .verdict{margin:0; font-weight:700}
+#hornerDemo .verdict.ok{color:var(--accent)}
+#collideDemo .eq{white-space:normal}
+#prefixDemo .eq{white-space:normal}
+pre.code[data-code="hash"]{max-height:max(360px, calc(100vh - 285px))}
+</style>
+</head>
+<body>
+<main class="deck" id="deck">
+
+<!-- 1 -->
+<section class="slide" data-title="Хеширование строк">
+  <div class="slide-inner">
+    <div class="split">
+      <div class="stack">
+        <p class="eyebrow">Олимпиада · C++ · тема 5</p>
+        <h1>Хеширование <span class="hl">строк</span></h1>
+        <p class="lead">Как сравнивать куски строки за O(1): превратить каждую строку в число и сравнивать числа, а не буквы.</p>
+        <ul class="goals">
+          <li><b>h(s)</b><span>полиномиальный хеш: строка → число по модулю</span></li>
+          <li><b>h[i]</b><span>хеши префиксов: хеш любого куска за O(1)</span></li>
+          <li><b>коллизии</b><span>почему два модуля надёжнее одного</span></li>
+        </ul>
+        <p class="keys">Следующий слайд: <kbd>→</kbd> · Назад: <kbd>←</kbd> · Все анимации можно запускать заново.</p>
+      </div>
+      <div class="stack">
+        <div class="card stack" style="gap:10px">
+          <p class="eyebrow">Ищем «abra»: окно едет по строке, сравниваем одно число</p>
+          <div id="hero"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-title="Поиск подстроки">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="eyebrow">Задача</p>
+      <h2>Где в строке s встречается строка t?</h2>
+    </header>
+    <div class="split wide-l">
+      <div class="stack">
+        <p class="lead">Даны строки <b>s</b> длины n и <b>t</b> длины m. Выведите все позиции, с которых t встречается в s. Ограничения: <b>n, m ≤ 2·10<sup>5</sup></b>. Справа — простое решение: приложить t к каждой позиции и сравнить буквы.</p>
+        <ul class="judge-log" aria-label="Результат проверки">
+          <li class="ok">Тест 1 <span>✓ 15 мс</span></li>
+          <li class="ok">Тест 2 <span>✓ 31 мс</span></li>
+          <li class="no">Тест 3 <span>✗ превышено время &gt; 2000 мс</span></li>
+        </ul>
+        <div class="stack asks">
+          <div class="ask">
+            <p class="ask-q"><b>1.</b> Тест 3: s = «aaa…a» (2·10<sup>5</sup> букв), t = «aaa…a» (10<sup>5</sup> букв). Сколько сравнений букв сделает программа?</p>
+            <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+            <div class="ans" hidden>Позиций i около 10<sup>5</sup>, и на каждой совпадают все m = 10<sup>5</sup> букв — <code>break</code> не срабатывает. Всего ≈ <b>10<sup>10</sup></b> сравнений: это десятки секунд.</div>
+          </div>
+          <div class="ask">
+            <p class="ask-q"><b>2.</b> Сравнить два <b>числа</b> — одно действие. Как бы ускорить решение, если бы каждый кусок строки был числом?</p>
+            <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+            <div class="ans" hidden>Сравнивали бы число куска s[i..i + m) с числом строки t — <b>O(1)</b> на позицию, O(n) на всё. Осталось научиться быстро получать число любого куска. Это и есть хеширование.</div>
+          </div>
+        </div>
+      </div>
+      <div class="code-wrap"><button class="btn small copy" type="button" data-copy-code="naive">Копировать</button><pre class="code" data-code="naive"></pre></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-title="Строка → число">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="eyebrow">Идея 1 · полиномиальный хеш</p>
+      <h2>Превращаем строку в число</h2>
+      <p class="muted">Буквы — это «цифры»: a = 1, b = 2, …, z = 26. Строку читаем как число в системе с основанием <b>p = 31</b>, а чтобы число не росло бесконечно, берём остаток по модулю <b>M</b>: <code>h = (h · p + код буквы) % M</code>.</p>
+    </header>
+    <div class="card stack" id="hornerDemo"></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-title="Хеши префиксов">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="eyebrow">Идея 2 · как в префиксных суммах</p>
+      <h2>Хеш любого куска за O(1)</h2>
+      <p class="muted">Сначала на цифрах, где p = 10 и хеш — само число. <code>h[i]</code> — число из первых i цифр. Кусок <code>[l, r)</code> — цифры с l до r − 1. Выберите кусок и посмотрите, как его число получается из двух префиксов.</p>
+    </header>
+    <div class="split wide-r">
+      <div class="card stack" id="prefixDemo"></div>
+      <div class="stack asks">
+        <div class="ask">
+          <p class="ask-q"><b>1.</b> Зачем умножать <code>h[l]</code> на 10<sup>r − l</sup> перед вычитанием?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden>В <code>h[r]</code> первые l цифр «сдвинуты» влево на r − l разрядов. Чтобы их убрать, сдвигаем <code>h[l]</code> так же: умножаем на 10<sup>r − l</sup>. Остаются ровно цифры куска.</div>
+        </div>
+        <div class="ask">
+          <p class="ask-q"><b>2.</b> С буквами всё то же, только вместо 10 — p, и всё по модулю M. Что нужно посчитать заранее, кроме <code>h[i]</code>?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden>Степени <code>pw[i] = p<sup>i</sup> % M</code>. Тогда <code>get(l, r) = h[r] − h[l] · pw[r − l]</code> по модулю — два умножения и вычитание, <b>O(1)</b>.</div>
+        </div>
+        <div class="ask">
+          <p class="ask-q"><b>3.</b> После вычитания по модулю может получиться отрицательное число. Почему и что делать?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden>Остатки «забыли» настоящие величины: <code>h[r] % M</code> может оказаться меньше, чем <code>h[l] · pw % M</code>. В C++ <code>%</code> от отрицательного числа отрицателен. Пишут <code>((x % M) + M) % M</code>.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-title="Код">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="eyebrow">Решение · O(n + m)</p>
+      <h2>Поиск подстроки с хешами</h2>
+    </header>
+    <div class="split wide-l">
+      <div class="stack asks">
+        <div class="ask">
+          <p class="ask-q"><b>1.</b> Почему код буквы <code>s[i] - 'a' + 1</code>, а не просто <code>s[i] - 'a'</code>?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden>Тогда a = 0, и «a», «aa», «aaa» дают один и тот же хеш 0: ведущие «нули» не меняют число. С кодами от 1 такого не бывает.</div>
+        </div>
+        <div class="ask">
+          <p class="ask-q"><b>2.</b> Почему <code>long long</code>? Хватит ли его для <code>h[l] * pw[r - l]</code>?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden>Оба множителя меньше M ≈ 10<sup>9</sup>, произведение меньше 10<sup>18</sup>, а <code>long long</code> держит до 9·10<sup>18</sup>. В <code>int</code> (до 2·10<sup>9</sup>) произведение переполнится.</div>
+        </div>
+        <div class="ask">
+          <p class="ask-q"><b>3.</b> Сколько действий делает программа при n = 2·10<sup>5</sup>?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden>n шагов на префиксы и степени, m — на хеш t, и n − m + 1 вызовов <code>get</code> по O(1). Всего около <b>5·10<sup>5</sup></b> действий — мгновенно, на любом тесте.</div>
+        </div>
+      </div>
+      <div class="code-wrap"><button class="btn small copy" type="button" data-copy-code="hash">Копировать</button><pre class="code" data-code="hash"></pre></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-title="Коллизии">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="eyebrow">Обратная сторона</p>
+      <h2>Коллизии: разные строки, один хеш</h2>
+      <p class="muted">Строк бесконечно много, а остатков по модулю M — всего M. Значит, у каких-то разных строк хеши совпадут. Это <b>коллизия</b>. Насколько она вероятна?</p>
+    </header>
+    <div class="split">
+      <div class="card stack" id="collideDemo"></div>
+      <div class="stack asks">
+        <div class="ask">
+          <p class="ask-q"><b>1.</b> Хеши двух строк <b>разные</b>. Могут ли сами строки быть равны?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden>Нет. Равные строки всегда дают равные хеши — формула одна и та же. Ошибиться можно только в другую сторону: хеши равны, а строки разные.</div>
+        </div>
+        <div class="ask">
+          <p class="ask-q"><b>2.</b> В классе 30 человек, в году 365 дней. Почему совпадение дней рождения почти наверняка, хотя 30 намного меньше 365?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden>Сравниваются <b>все пары</b>: их 30 · 29 / 2 = 435. Это «парадокс дней рождения». С хешами так же: k строк дают k²/2 пар, и коллизия вероятна, когда k ≈ √M. Для M ≈ 10<sup>9</sup> это всего несколько десятков тысяч строк.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-title="Как защититься">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="eyebrow">Надёжный хеш</p>
+      <h2>Какой хеш выбрать на олимпиаде?</h2>
+      <p class="muted">Сначала подумайте, потом нажимайте «?» в таблице. Важно, сколько пар хешей сравнивается: несколько миллионов (поиск подстроки) или «все со всеми» (подсчёт разных кусков, сортировка хешей).</p>
+    </header>
+    <div class="split">
+      <div class="table-wrap">
+        <table class="sum maxn">
+          <thead><tr><th>Хеш</th><th>Сравнения по одному</th><th>«Все со всеми», 2·10<sup>5</sup> строк</th></tr></thead>
+          <tbody>
+            <tr><td>один модуль 10<sup>9</sup> + 7</td><td><button class="btn small cell-reveal" type="button" data-v="да, ошибка ≈ 1 на 10⁹ сравнений">?</button></td><td><button class="btn small cell-reveal" type="button" data-v="нет: ≈ 20 коллизий">?</button></td></tr>
+            <tr><td>два модуля: 10<sup>9</sup> + 7 и 998244353</td><td>да</td><td><button class="btn small cell-reveal" type="button" data-v="да: пространство ≈ 10¹⁸">?</button></td></tr>
+            <tr><td>модуль 2<sup>61</sup> − 1</td><td>да</td><td><button class="btn small cell-reveal" type="button" data-v="да, но нужен __int128 для умножения">?</button></td></tr>
+            <tr><td><code>unsigned long long</code> без модуля (то есть 2<sup>64</sup>)</td><td><button class="btn small cell-reveal" type="button" data-v="нет: есть строки, ломающие любой p">?</button></td><td>нет</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="stack asks">
+        <div class="ask">
+          <p class="ask-q"><b>1.</b> Почему переполнение <code>unsigned long long</code> — плохой модуль, хотя 2<sup>64</sup> огромно?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden>2<sup>64</sup> — степень двойки, а не простое число. Есть строка Туэ–Морса (abbabaab…): её первая половина длины 2048 и вторая половина разные, а хеши по модулю 2<sup>64</sup> совпадают <b>при любом нечётном p</b>. Авторы задач знают этот тест. Задача 2 практики его содержит.</div>
+        </div>
+        <div class="ask">
+          <p class="ask-q"><b>2.</b> Как хранить «двойной» хеш, чтобы сортировать и сравнивать его как одно число?</p>
+          <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+          <div class="ans" hidden>Хеши x &lt; M<sub>1</sub> и y &lt; M<sub>2</sub> склеивают в <code>x * M2 + y</code> — это меньше 10<sup>18</sup> и помещается в <code>long long</code>. Или хранят <code>pair&lt;long long, long long&gt;</code>.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-title="Что умеют хеши">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="eyebrow">Применения</p>
+      <h2>Что можно сделать с хешами?</h2>
+      <p class="muted">Во всех задачах одна заготовка: <code>h[i]</code>, <code>pw[i]</code> и <code>get(l, r)</code>. Подумайте, как её применить.</p>
+    </header>
+    <div class="asks grid2">
+      <div class="ask">
+        <p class="ask-q"><b>1.</b> Равны ли куски s[a..a + len) и s[b..b + len)? Таких вопросов 2·10<sup>5</sup>.</p>
+        <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+        <div class="ans" hidden>Сравнить <code>get(a, a + len)</code> и <code>get(b, b + len)</code> — O(1) на вопрос. Это задача 2 практики.</div>
+      </div>
+      <div class="ask">
+        <p class="ask-q"><b>2.</b> Является ли кусок s[l..r) палиндромом?</p>
+        <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+        <div class="ans" hidden>Посчитайте хеши ещё и для перевёрнутой строки. Кусок s[l..r) в перевёрнутой строке — это кусок [n − r, n − l). Палиндром — когда хеши этих двух кусков равны.</div>
+      </div>
+      <div class="ask">
+        <p class="ask-q"><b>3.</b> Самый длинный общий префикс двух кусков (LCP)?</p>
+        <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+        <div class="ans" hidden><b>Бинарный поиск по длине</b>: если префиксы длины L равны, то равны и все более короткие. Каждая проверка — сравнение двух хешей. Итого O(log n) на запрос — тот же бинпоиск, что в теме 2.</div>
+      </div>
+      <div class="ask">
+        <p class="ask-q"><b>4.</b> Является ли t циклическим сдвигом s (например, «cdeab» — сдвиг «abcde»)?</p>
+        <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+        <div class="ans" hidden>Все сдвиги s — это куски длины n строки <b>s + s</b>. Подсказка к задаче 1 практики: посчитайте хеши s + s и сравните каждый кусок длины n с хешем t.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-title="Ловушки">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="eyebrow">Где ошибаются</p>
+      <h2>Найдите ошибку</h2>
+    </header>
+    <div class="asks grid2">
+      <div class="ask">
+        <p class="ask-q"><b>1.</b> <code>return (h[r] - h[l] * pow(P, r - l)) % MOD;</code> — степени не считали заранее.</p>
+        <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+        <div class="ans" hidden><code>pow</code> работает с дробными числами, а 31<sup>1000</sup> не помещается ни в какой тип: получится мусор. Степени нужно брать <b>по модулю</b> — заранее в массив <code>pw</code>.</div>
+      </div>
+      <div class="ask">
+        <p class="ask-q"><b>2.</b> <code>vector&lt;int&gt; h(n + 1), pw(n + 1);</code> и <code>h[i] * P</code>.</p>
+        <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+        <div class="ans" hidden><code>h[l] * pw[k]</code> доходит до 10<sup>18</sup> — в <code>int</code> не помещается, хеши становятся мусором. Храните в <code>long long</code>.</div>
+      </div>
+      <div class="ask">
+        <p class="ask-q"><b>3.</b> <code>return (h[r] - h[l] * pw[r - l]) % MOD;</code></p>
+        <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+        <div class="ans" hidden>Результат бывает отрицательным: равные куски получат хеши, скажем, 5 и 5 − M, и сравнение скажет «разные». Нужно <code>((x % MOD) + MOD) % MOD</code>.</div>
+      </div>
+      <div class="ask">
+        <p class="ask-q"><b>4.</b> Считают 2·10<sup>5</sup> хешей кусков, сортируют и считают разные. Модуль один — 10<sup>9</sup> + 7.</p>
+        <button class="btn small reveal" type="button" aria-expanded="false">Показать ответ</button>
+        <div class="ans" hidden>Парадокс дней рождения: пар ≈ 2·10<sup>10</sup>, ожидаемо ≈ 20 коллизий — ответ получится меньше правильного. Нужен двойной хеш. Это задача 3 практики.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-title="Быстрая проверка">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="eyebrow">Проверим себя</p>
+      <h2>Четыре вопроса</h2>
+    </header>
+    <div class="quiz">
+      <div class="q"><b>1. Хеши двух строк равны. Что можно сказать?</b>
+        <div class="opts"><button class="opt" type="button">строки точно равны</button><button class="opt" type="button" data-right>строки почти наверняка равны</button><button class="opt" type="button">строки точно разные</button></div>
+        <p class="why" hidden><b>Верно.</b> Совпадение хешей у разных строк возможно — это коллизия. Но при хорошем модуле она очень редка.</p></div>
+      <div class="q"><b>2. p = 10, s = «90210». Чему равен хеш куска [1, 4)?</b>
+        <div class="opts"><button class="opt" type="button">902</button><button class="opt" type="button" data-right>21</button><button class="opt" type="button">210</button></div>
+        <p class="why" hidden><b>Верно.</b> Кусок — цифры 0, 2, 1. h[4] − h[1] · 10³ = 9021 − 9000 = 21.</p></div>
+      <div class="q"><b>3. Сколько стоит хеш куска, если h[i] и pw[i] уже посчитаны?</b>
+        <div class="opts"><button class="opt" type="button">O(длина куска)</button><button class="opt" type="button">O(log n)</button><button class="opt" type="button" data-right>O(1)</button></div>
+        <p class="why" hidden><b>Верно.</b> Одна формула: h[r] − h[l] · pw[r − l] по модулю.</p></div>
+      <div class="q"><b>4. Нужно сравнить «все со всеми» 2·10<sup>5</sup> хешей. Какой хеш взять?</b>
+        <div class="opts"><button class="opt" type="button">один модуль 10⁹ + 7</button><button class="opt" type="button" data-right>два модуля</button><button class="opt" type="button">unsigned long long без модуля</button></div>
+        <p class="why" hidden><b>Верно.</b> С одним модулем ожидаются десятки коллизий, а 2⁶⁴ ломается строкой Туэ–Морса.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-title="Практика">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="eyebrow">Практика</p>
+      <h2>Ваша очередь: четыре задания</h2>
+    </header>
+    <div class="split">
+      <div class="stack">
+        <ol class="howto">
+          <li><span>Решайте на бумаге или в уме, ответы вводите на слайде.</span></li>
+          <li><span>Нажмите <b>Проверить</b>: зелёное — верно, красное — исправьте.</span></li>
+          <li><span>Правильные ответы не показываются. Застряли — откройте <b>подсказку</b>.</span></li>
+          <li><span>После заданий решите три задачи с кодом — прямо в презентации.</span></li>
+        </ol>
+        <a class="site-link" href="https://byerbol.github.io/bilim" target="_blank" rel="noopener">
+          <span class="eyebrow">Откройте урок на своём устройстве</span>
+          <b>byerbol.github.io/bilim</b>
+        </a>
+      </div>
+      <div class="stack">
+        <p class="eyebrow">Перейти к заданию</p>
+        <ul class="tasklist" id="tasklist"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- task slides are inserted here -->
+
+<section class="slide" data-title="Задачи для решения" id="probsSlide">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="eyebrow">Задачи с кодом</p>
+      <h2>Решайте прямо в презентации</h2>
+      <p class="muted">Во всех трёх задачах простое решение верное, но на больших тестах (n = 2·10<sup>5</sup>) не укладывается в 2 секунды, а слабый хеш ловится на специальных тестах. У каждой задачи свой слайд: условие, редактор кода и проверка на 6 тестах. Первый тест открыт, остальные скрыты. Решений здесь нет — только подсказки.</p>
+    </header>
+    <div class="probs" id="probs"></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Итоги" id="summary">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="eyebrow">Итоги</p>
+      <h2>Шпаргалка</h2>
+    </header>
+    <div class="split">
+      <div class="table-wrap">
+        <table class="sum">
+          <thead><tr><th>Что</th><th>Как</th></tr></thead>
+          <tbody>
+            <tr><td>код буквы</td><td><code>s[i] - 'a' + 1</code> — от 1, не от 0</td></tr>
+            <tr><td>префиксы</td><td><code>h[i + 1] = (h[i] * P + код) % MOD</code></td></tr>
+            <tr><td>степени</td><td><code>pw[i + 1] = pw[i] * P % MOD</code></td></tr>
+            <tr><td>кусок [l, r)</td><td><code>((h[r] - h[l] * pw[r - l]) % MOD + MOD) % MOD</code></td></tr>
+            <tr><td>типы</td><td><code>long long</code>, P = 31, MOD = 10<sup>9</sup> + 7</td></tr>
+            <tr><td>много пар</td><td>два модуля: 10<sup>9</sup> + 7 и 998244353, склейка <code>x * M2 + y</code></td></tr>
+            <tr><td>нельзя</td><td><code>unsigned long long</code> без модуля — тест Туэ–Морса</td></tr>
+            <tr><td>итого</td><td>подготовка O(n), каждый кусок — O(1)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="stack">
+        <p class="eyebrow">Термины · Terms · Терминдер</p>
+        <div class="card terms">
+          <p><b>хеш</b> <span>· hash · хэш</span></p>
+          <p><b>полиномиальный хеш</b> <span>· polynomial hash · көпмүшелік хэш</span></p>
+          <p><b>основание и модуль</b> <span>· base and modulus · негіз және модуль</span></p>
+          <p><b>подстрока</b> <span>· substring · ішкі жол</span></p>
+          <p><b>коллизия</b> <span>· collision · коллизия</span></p>
+          <p><b>циклический сдвиг</b> <span>· cyclic shift · циклдік ығысу</span></p>
+        </div>
+        <a class="site-link" href="mo-algorithm.html">
+          <span class="eyebrow">Предыдущая тема</span>
+          <b>← Алгоритм Мо</b>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<nav class="bar" aria-label="Слайды">
+  <button class="nav-btn" id="prev" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <div class="bar-mid">
+    <div class="bar-title"><span id="count">1 / 1</span><span id="stitle"></span></div>
+    <div class="progress"><span id="prog"></span></div>
+  </div>
+  <button class="theme-btn" type="button"></button>
+  <span class="speed-label">Скорость</span>
+  <div class="speed" role="group" aria-label="Скорость анимации" id="speed">
+    <button type="button" data-speed="slow">Медленно</button><button type="button" data-speed="normal">Обычно</button><button type="button" data-speed="fast">Быстро</button><button type="button" data-speed="instant">Сразу</button>
+  </div>
+  <a class="home-link" href="../#olympiad">Все темы</a>
+  <button class="nav-btn" id="next" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+</nav>
+
+<script>
+(() => {
+'use strict';
+const CODE = {"naive": "#include <bits/stdc++.h>\n\nusing namespace std;\n\nint main() {\n    string s, t;\n    cin >> s >> t;\n    int n = s.size(), m = t.size();\n    for (int i = 0; i + m <= n; i++) {\n        bool ok = true;\n        for (int j = 0; j < m; j++) {\n            if (s[i + j] != t[j]) {\n                ok = false;\n                break;\n            }\n        }\n        if (ok) {\n            cout << i << ' ';\n        }\n    }\n    cout << '\\n';\n\n    return 0;\n}\n", "hash": "#include <bits/stdc++.h>\n\nusing namespace std;\n\nconst long long MOD = 1000000007;\nconst long long P = 31;\n\nint main() {\n    string s, t;\n    cin >> s >> t;\n    int n = s.size(), m = t.size();\n    // h[i] — хеш первых i букв, pw[i] = P^i\n    vector<long long> h(n + 1, 0), pw(n + 1, 1);\n    for (int i = 0; i < n; i++) {\n        h[i + 1] = (h[i] * P + (s[i] - 'a' + 1)) % MOD;\n        pw[i + 1] = pw[i] * P % MOD;\n    }\n    // хеш куска s[l..r): буквы l, l + 1, ..., r - 1\n    auto get = [&](int l, int r) {\n        return ((h[r] - h[l] * pw[r - l]) % MOD + MOD) % MOD;\n    };\n    long long ht = 0;\n    for (char c : t) {\n        ht = (ht * P + (c - 'a' + 1)) % MOD;\n    }\n    for (int i = 0; i + m <= n; i++) {\n        if (get(i, i + m) == ht) {\n            cout << i << ' ';\n        }\n    }\n    cout << '\\n';\n\n    return 0;\n}\n"};
+const IO = {};
+const TESTS = {"shift": [{"in": "abacaba\nacabaab\n", "out": "2\n"}, {"in": "abcab\nbacab\n", "out": "-1\n"}, {"in": "x\nx\n", "out": "0\n"}, {"in": "@GEN\n@ r:41:123457:3 r:42:76543:3\n@ r:42:76543:3 r:41:123457:3\n", "out": "123457\n"}, {"in": "@GEN\n@ x:199998:a x:1:ba\n@ x:199999:a x:1:b\n", "out": "199999\n"}, {"in": "@GEN\n@ x:200000:a\n@ x:199999:a x:1:b\n", "out": "-1\n"}], "same": [{"in": "abacabadabacaba\n4\n1 9 7\n2 6 3\n4 12 1\n1 5 3\n", "out": "YES\nNO\nYES\nYES\n"}, {"in": "@GEN\n@ r:7:30:2\n30\n@Q 8 30 30 10 0\n", "out": "YES\nNO\nNO\nNO\nYES\nYES\nNO\nNO\nNO\nNO\nNO\nNO\nYES\nNO\nYES\nNO\nYES\nNO\nNO\nNO\nNO\nNO\nNO\nNO\nNO\nNO\nNO\nNO\nYES\nYES\n"}, {"in": "@GEN\n@ x:66666:abc\n200000\n@Q 31 200000 199998 100000 3\n", "out": "#H 0fc8d7cc46106ba1"}, {"in": "@GEN\n@ x:200000:a\n200000\n@Q 41 200000 200000 200000 0\n", "out": "#H 59e69121ce40ac51"}, {"in": "@GEN\n@ tm:131072\n200000\n1 2049 2048\n1 4097 4096\n1 8193 8192\n1 16385 16384\n1 32769 32768\n1 65537 65536\n@Q 51 199994 131072 65536 0\n", "out": "#H 16f02cb8e6138569"}, {"in": "@GEN\n@ r:61:200000:26\n200000\n@Q 62 200000 200000 1000 0\n", "out": "#H 66b3910502ca6c0d"}], "kdist": [{"in": "7 3\nabacaba\n", "out": "4\n"}, {"in": "5 2\naaaaa\n", "out": "1\n"}, {"in": "6 1\nbanana\n", "out": "3\n"}, {"in": "@GEN\n200000 100000\n@ r:71:200000:2\n", "out": "100001\n"}, {"in": "@GEN\n200000 40\n@ r:81:200000:26\n", "out": "199961\n"}, {"in": "@GEN\n200000 1000\n@ x:66666:abc x:1:ab\n", "out": "3\n"}]};
+const HARNESS = "\n\n// ---- автоматическая проверка (добавляется к вашему коду) ----\n#include <unistd.h>\n#include <fcntl.h>\n#include <sys/wait.h>\n#include <csignal>\n#include <cstdio>\n#include <cstring>\n#include <cstdlib>\n#include <string>\n#include <vector>\nstatic std::string judge_read_fd(int fd) { std::string s; char b[65536]; long k; while ((k = ::read(fd, b, sizeof b)) > 0) s.append(b, k); return s; }\nstatic void judge_write(const std::string &s) { size_t p = 0; while (p < s.size()) { long k = ::write(1, s.data() + p, s.size() - p); if (k <= 0) break; p += k; } }\n// big tests are written short: a test that starts with the line \"@GEN\" is expanded here.\n// \"@ piece piece ...\" -> one line glued from pieces: r:SEED:LEN:ALPHA (random letters), x:TIMES:TEXT (TEXT repeated), tm:LEN (Thue-Morse string of a and b)\n// \"@Q SEED Q N MAXLEN PERIOD\" -> Q lines \"a b len\" (1-based); if PERIOD > 0, half of them have b - a divisible by PERIOD\nstatic unsigned long long judge_s;\nstatic unsigned long long judge_next() { unsigned long long z = (judge_s += 0x9E3779B97F4A7C15ULL); z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL; z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL; return z ^ (z >> 31); }\nstatic long long judge_rnd(long long lo, long long hi) { return lo + (long long)(judge_next() % (unsigned long long)(hi - lo + 1)); }\nstatic std::string judge_piece(const std::string &p) {\n    std::string out;\n    if (p.compare(0, 2, \"r:\") == 0) {\n        unsigned long long seed = 0; long long len = 0, al = 1;\n        std::sscanf(p.c_str(), \"r:%llu:%lld:%lld\", &seed, &len, &al);\n        judge_s = seed;\n        for (long long i = 0; i < len; i++) out += char('a' + judge_rnd(0, al - 1));\n    } else if (p.compare(0, 2, \"x:\") == 0) {\n        long long times = 0; std::sscanf(p.c_str(), \"x:%lld:\", &times);\n        std::string text = p.substr(p.find(':', 2) + 1);\n        for (long long i = 0; i < times; i++) out += text;\n    } else if (p.compare(0, 3, \"tm:\") == 0) {\n        long long len = 0; std::sscanf(p.c_str(), \"tm:%lld\", &len);\n        for (long long i = 0; i < len; i++) out += __builtin_popcountll(i) & 1 ? 'b' : 'a';\n    }\n    return out;\n}\nstatic std::string judge_expand(const std::string &d) {\n    std::string res;\n    size_t p = d.find('\\n');\n    p = p == std::string::npos ? d.size() : p + 1;\n    while (p < d.size()) {\n        size_t e = d.find('\\n', p); if (e == std::string::npos) e = d.size();\n        std::string line = d.substr(p, e - p); p = e + 1;\n        if (!line.empty() && line.back() == '\\r') line.pop_back();\n        if (line.compare(0, 2, \"@ \") == 0) {\n            size_t i = 2;\n            while (i < line.size()) {\n                size_t j = line.find(' ', i); if (j == std::string::npos) j = line.size();\n                if (j > i) res += judge_piece(line.substr(i, j - i));\n                i = j + 1;\n            }\n            res += '\\n';\n        } else if (line.compare(0, 3, \"@Q \") == 0) {\n            unsigned long long seed = 0; long long q = 0, n = 1, maxlen = 1, per = 0;\n            std::sscanf(line.c_str(), \"@Q %llu %lld %lld %lld %lld\", &seed, &q, &n, &maxlen, &per);\n            judge_s = seed;\n            for (long long k = 0; k < q; k++) {\n                long long len = judge_rnd(1, maxlen), a = judge_rnd(1, n - len + 1), b = judge_rnd(1, n - len + 1);\n                if (per > 0 && judge_rnd(0, 1)) b = a + per * judge_rnd(-((a - 1) / per), (n - len + 1 - a) / per);\n                res += std::to_string(a) + \" \" + std::to_string(b) + \" \" + std::to_string(len) + \"\\n\";\n            }\n        } else {\n            res += line; res += '\\n';\n        }\n    }\n    return res;\n}\n// a long output is replaced by a hash of its words\nstatic std::string judge_hash(const std::string &o) {\n    unsigned long long h = 1469598103934665603ULL; size_t i = 0, n = o.size(); bool first = true;\n    auto sp = [](char c) { return c == ' ' || c == '\\n' || c == '\\r' || c == '\\t' || c == '\\v' || c == '\\f'; };\n    for (;;) {\n        while (i < n && sp(o[i])) i++;\n        if (i >= n) break;\n        if (!first) { h ^= ' '; h *= 1099511628211ULL; }\n        first = false;\n        while (i < n && !sp(o[i])) { h ^= (unsigned char)o[i]; h *= 1099511628211ULL; i++; }\n    }\n    char b[40]; std::snprintf(b, sizeof b, \"#H %016llx\", h); return b;\n}\n__attribute__((constructor(101))) static void judge_run() {\n    std::string all = judge_read_fd(0), sep = \"\\n@@@\\n\";\n    std::vector<std::string> t; size_t p = 0;\n    for (;;) { size_t q = all.find(sep, p); if (q == std::string::npos) { t.push_back(all.substr(p)); break; } t.push_back(all.substr(p, q - p)); p = q + sep.size(); }\n    for (size_t i = 0; i < t.size(); i++) {\n        if (t[i].compare(0, 4, \"@GEN\") == 0) t[i] = judge_expand(t[i]);\n        std::string in = \"judge_in_\" + std::to_string(i), out = \"judge_out_\" + std::to_string(i);\n        int f = ::open(in.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644); if (::write(f, t[i].data(), t[i].size()) < 0) {} ::close(f);\n        std::string().swap(t[i]);\n        pid_t pid = fork();\n        if (pid == 0) { int a = ::open(in.c_str(), O_RDONLY), b = ::open(out.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644); dup2(a, 0); dup2(b, 1); ::close(a); ::close(b); alarm(2); return; }\n        int st = 0; waitpid(pid, &st, 0);\n        std::string v = WIFSIGNALED(st) ? (WTERMSIG(st) == SIGALRM ? \"TL\" : \"RE\") : (WEXITSTATUS(st) ? \"RE\" : \"OK\");\n        int g = ::open(out.c_str(), O_RDONLY); std::string o = g >= 0 ? judge_read_fd(g) : \"\"; if (g >= 0) ::close(g);\n        if (o.size() > 50000) o = judge_hash(o);\n        judge_write(\"@@@RESULT \" + std::to_string(i) + \" \" + v + \"\\n\" + o + \"\\n\");\n    }\n    _exit(0);\n}\n";
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SPEED_FACTOR = { slow:2, normal:1, fast:0.4, instant:0 };
+let speed = store.get('fx-speed') || (reduced ? 'instant' : 'normal');
+if (!(speed in SPEED_FACTOR)) speed = 'normal';
+const speedEl = document.getElementById('speed');
+function setSpeed(s){
+  speed = s; store.set('fx-speed', s);
+  speedEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.speed === s)));
+  document.documentElement.style.setProperty('--sp', String(SPEED_FACTOR[s] || 0.001));
+}
+speedEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setSpeed(b.dataset.speed); });
+setSpeed(speed);
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const fx = () => SPEED_FACTOR[speed];
+const sleep = ms => { const f = fx(); return f ? new Promise(r => setTimeout(r, ms * f)) : Promise.resolve(); };
+const STOP = { stop:true };
+function runner(){
+  let gen = 0;
+  return {
+    start(fn){
+      const g = ++gen;
+      const w = async (ms, real) => {
+        if (g !== gen) throw STOP;
+        if (real) await new Promise(r => setTimeout(r, ms)); else await sleep(ms);
+        if (g !== gen) throw STOP;
+      };
+      Promise.resolve().then(() => fn(w)).catch(e => { if (e !== STOP) console.error(e); });
+    },
+    stop(){ gen++; }
+  };
+}
+const ru = n => Number(n).toLocaleString('ru-RU');
+const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹' };
+function big(n){
+  if (n < 1e6) return ru(n);
+  let e = Math.floor(Math.log10(n)), m = n / 10 ** e; if (m >= 9.95) { e++; m /= 10; }
+  const ms = Math.abs(m - Math.round(m)) < 1e-9 ? String(Math.round(m)) : m.toFixed(1).replace('.', ',');
+  return (ms === '1' ? '' : ms + '·') + '10' + String(e).split('').map(c => SUP[c]).join('');
+}
+
+/* ================= C++ code: highlight, line numbers, copy ================= */
+const KW = new Set('unsigned int long bool char double void return while for if else using namespace const auto true false break continue struct'.split(' '));
+const TY = new Set('vector string pair'.split(' '));
+function hlLine(s){
+  if (/^\s*#/.test(s)) return `<span class="t-pre">${esc(s)}</span>`;
+  let out = '', m;
+  const re = /(\/\/.*$)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\b\d+\b)|([A-Za-z_]\w*)|([\s\S])/g;
+  while ((m = re.exec(s))) {
+    if (m[1]) out += `<span class="t-com">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="t-str">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="t-num">${m[3]}</span>`;
+    else if (m[4]) {
+      const w = m[4], call = /^\s*\(/.test(s.slice(re.lastIndex));
+      out += KW.has(w) ? `<span class="t-kw">${w}</span>` : TY.has(w) ? `<span class="t-ty">${w}</span>` : call ? `<span class="t-fn">${w}</span>` : w;
+    } else out += esc(m[5]);
+  }
+  return out;
+}
+function renderCode(pre, src){
+  const lines = src.replace(/\n+$/, '').split('\n');
+  pre.innerHTML = lines.map((l, i) => `<span class="ln" data-n="${i + 1}">${hlLine(l)}</span>`).join('');
+  return $$('.ln', pre);
+}
+function excerpt(src, from, to){
+  const L = src.split('\n'), a = L.findIndex(l => l.includes(from)), b = L.findIndex((l, i) => i >= a && l.includes(to));
+  const part = L.slice(a, b + 1), ind = Math.min(...part.filter(l => l.trim()).map(l => l.match(/^ */)[0].length));
+  return part.map(l => l.slice(ind)).join('\n');
+}
+const TEMPLATE = '#include <bits/stdc++.h>\n\nusing namespace std;\n\nint main() {\n    // your code goes here\n\n    return 0;\n}\n';
+const SNIP = {};
+CODE.template = TEMPLATE;
+$$('[data-code]').forEach(p => renderCode(p, CODE[p.dataset.code]));
+$$('[data-io]').forEach(p => renderCode(p, IO[p.dataset.io]));
+function copyText(btn, text){
+  const label = btn.textContent;
+  const ok = () => { btn.textContent = 'Скопировано ✓'; setTimeout(() => { btn.textContent = label; }, 1500); };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(ok, () => {});
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-copy-code]'); if (b) copyText(b, CODE[b.dataset.copyCode]); });
+
+
+/* ================= arrays ================= */
+const cellHTML = (v, i, cls = '') => `<div class="cell ${cls}" data-i="${i}"><span class="ptr"></span><span class="v">${esc(v)}</span><span class="i">${i}</span></div>`;
+const cellsOf = row => { const m = {}; $$('.cell', row).forEach(c => m[c.dataset.i] = c); return m; };
+
+/* ================= think first: questions with a reveal button ================= */
+document.addEventListener('click', e => {
+  const b = e.target.closest('.reveal'); if (!b) return;
+  const ans = b.nextElementSibling, open = ans.hidden;
+  ans.hidden = !open; b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Скрыть ответ' : 'Показать ответ';
+});
+
+
+/* ================= hashing helpers: a = 1, b = 2, ..., z = 26; base P = 31 ================= */
+const P = 31, BIGM = 1000000007;
+const code = c => c.charCodeAt(0) - 96;
+const mulmod = (a, b, M) => Number(BigInt(a) * BigInt(b) % BigInt(M));
+function hashOf(w, M){ let h = 0; for (const c of w) h = (h * P + code(c)) % M; return h; }
+function prefixes(s, M){
+  const h = [0], pw = [1];
+  for (let i = 0; i < s.length; i++) { h.push((h[i] * P + code(s[i])) % M); pw.push(pw[i] * P % M); }
+  return { h, pw, get: (l, r) => ((h[r] - mulmod(h[l], pw[r - l], M)) % M + M) % M };
+}
+const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009');
+const letterCells = s => [...s].map((c, i) => cellHTML(c, i)).join('');
+
+/* ================= hero: Rabin–Karp window looks for "abra" ================= */
+const hero = (() => {
+  const host = $('#hero'), R = runner(), S = 'abracabrabraabra', T = 'abra', m = T.length;
+  const H = prefixes(S, BIGM), ht = hashOf(T, BIGM), last = S.length - m;
+  host.innerHTML = `<div class="arr sh-arr sm">${letterCells(S)}</div>
+    <p class="race-n">h(«${T}») = <b>${fmt(ht)}</b></p>
+    <p class="race-n" data-o="msg">&nbsp;</p>
+    <p class="muted tiny" data-o="found">&nbsp;</p>`;
+  const C = cellsOf(host), msg = $('[data-o=msg]', host), found = $('[data-o=found]', host);
+  function show(i, hits){
+    for (let j = 0; j < S.length; j++) {
+      C[j].classList.toggle('hl', j >= i && j < i + m);
+      C[j].classList.toggle('found', hits.some(k => j >= k && j < k + m) && !(j >= i && j < i + m));
+    }
+    const x = H.get(i, i + m), ok = x === ht;
+    msg.innerHTML = `i = ${i}: h(«${S.slice(i, i + m)}») = <b>${fmt(x)}</b> ${ok ? '— совпало ✓' : '≠'}`;
+    found.textContent = hits.length ? `Нашли на позициях: ${hits.join(', ')} · сравнили ${i + 1} чисел вместо ${(i + 1) * m} букв` : ' ';
+  }
+  const ALL = [...Array(last + 1).keys()].filter(i => H.get(i, i + m) === ht);
+  return {
+    start(){
+      R.start(async w => {
+        if (!fx()) { show(last, ALL); return; }
+        for (;;) {
+          const hits = [];
+          for (let i = 0; i <= last; i++) {
+            if (H.get(i, i + m) === ht) hits.push(i);
+            show(i, hits); await w(hits.includes(i) ? 1300 : 650);
+          }
+          await w(1800);
+        }
+      });
+    },
+    stop(){ R.stop(); show(last, ALL); }
+  };
+})();
+
+/* ================= Horner: a word becomes a number ================= */
+const hornerDemo = (() => {
+  const host = $('#hornerDemo'), R = runner();
+  let M = 101;
+  host.innerHTML = `<div class="row ctl-row">
+      <span class="lbl">Слово:</span><input class="word-in" data-in="a" value="abba" maxlength="12" aria-label="первое слово" spellcheck="false">
+      <span class="lbl">второе:</span><input class="word-in" data-in="b" value="baab" maxlength="12" aria-label="второе слово" spellcheck="false">
+      <span class="lbl">M =</span><div class="seg" data-o="mod"><button type="button" data-m="101" aria-pressed="true">101</button><button type="button" data-m="${BIGM}" aria-pressed="false">10⁹ + 7</button></div>
+      <button class="btn primary" type="button" data-o="go">▶ Посчитать</button>
+    </div>
+    <div class="horner-grid">
+      <div class="table-wrap"><table class="sum mini"><thead><tr><th>буква</th><th>код</th><th>h = (h · 31 + код) % M</th></tr></thead><tbody data-o="rows"></tbody></table></div>
+      <div class="stack" style="gap:10px"><div class="eq" data-o="ha">&nbsp;</div><div class="eq" data-o="hb">&nbsp;</div><p class="verdict" data-o="v">&nbsp;</p></div>
+    </div>`;
+  const rows = $('[data-o=rows]', host), v = $('[data-o=v]', host);
+  const word = k => $(`[data-in=${k}]`, host).value.trim().toLowerCase();
+  const ok = w => /^[a-z]{1,12}$/.test(w);
+  function finish(a, b){
+    const x = hashOf(a, M), y = hashOf(b, M);
+    $('[data-o=ha]', host).innerHTML = `h(«${esc(a)}») = <b>${fmt(x)}</b>`;
+    $('[data-o=hb]', host).innerHTML = `h(«${esc(b)}») = <b>${fmt(y)}</b>`;
+    v.className = 'verdict ' + (x === y ? 'ok' : 'no');
+    v.textContent = x !== y ? 'Хеши разные — строки точно разные.' : a === b ? 'Строки одинаковые — хеши, конечно, равны.' : 'Хеши равны, а строки разные — это коллизия!';
+  }
+  function go(){
+    const a = word('a'), b = word('b');
+    if (!ok(a) || !ok(b)) { R.stop(); rows.innerHTML = ''; v.className = 'verdict no'; v.textContent = 'Нужны слова из латинских букв a–z, до 12 букв.'; return; }
+    R.start(async w => {
+      rows.innerHTML = ''; v.innerHTML = '&nbsp;'; $('[data-o=ha]', host).innerHTML = $('[data-o=hb]', host).innerHTML = '&nbsp;';
+      let h = 0;
+      for (const c of a) {
+        const nh = (h * P + code(c)) % M;
+        rows.insertAdjacentHTML('beforeend', `<tr class="pop"><td><b>${c}</b></td><td>${code(c)}</td><td>(${fmt(h)} · 31 + ${code(c)}) % ${M === 101 ? 101 : 'M'} = <b>${fmt(nh)}</b></td></tr>`);
+        h = nh; await w(650);
+      }
+      finish(a, b);
+    });
+  }
+  $('[data-o=go]', host).addEventListener('click', go);
+  $('[data-o=mod]', host).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; M = +b.dataset.m; $$('[data-m]', host).forEach(x => x.setAttribute('aria-pressed', String(x === b))); go(); });
+  $$('.word-in', host).forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }));
+  go();
+  return { stop(){ R.stop(); const a = word('a'), b = word('b'); if (ok(a) && ok(b) && v.textContent.trim() === '') finish(a, b); } };
+})();
+
+/* ================= digits: a piece from two prefixes ================= */
+const prefixDemo = (() => {
+  const host = $('#prefixDemo'), R = runner(), S = '31415926535', n = S.length;
+  const h = [0]; for (let i = 0; i < n; i++) h.push(h[i] * 10 + +S[i]);
+  host.innerHTML = `<div class="row ctl-row">
+      <span class="lbl">Кусок [l, r): l =</span><input class="num-in" inputmode="numeric" data-in="l" value="3" aria-label="l">
+      <span class="lbl">r =</span><input class="num-in" inputmode="numeric" data-in="r" value="7" aria-label="r">
+      <button class="btn primary" type="button" data-o="go">▶ Посчитать</button>
+    </div>
+    <div class="arr sh-arr">${letterCells(S)}</div>
+    <div class="qchips">${h.map((x, i) => `<span class="qchip" data-h="${i}">h[${i}] = ${x}</span>`).join('')}</div>
+    <div class="eq" data-o="eq">&nbsp;</div>
+    <p class="muted" data-o="note">&nbsp;</p>`;
+  const C = cellsOf(host), chips = $$('.qchip', host), eq = $('[data-o=eq]', host), note = $('[data-o=note]', host);
+  const val = k => { const t = $(`[data-in=${k}]`, host).value.trim(); return /^\d+$/.test(t) ? +t : NaN; };
+  function paint(a, b, cls, l, r){
+    for (let i = 0; i < n; i++) { C[i].classList.remove('hl', 'lo', 'found'); if (i >= a && i < b) C[i].classList.add(cls); }
+    chips.forEach((c, i) => c.classList.toggle('on', i === l || i === r));
+  }
+  function go(){
+    const l = val('l'), r = val('r');
+    if (!(l >= 0 && r <= n && l < r)) { R.stop(); eq.textContent = `Нужно 0 ≤ l < r ≤ ${n}.`; note.innerHTML = '&nbsp;'; return; }
+    const k = r - l, part = h[l] * 10 ** k, res = h[r] - part;
+    R.start(async w => {
+      paint(0, r, 'hl', -1, r); eq.innerHTML = `h[${r}] = <b>${h[r]}</b>`; note.textContent = `h[${r}] — первые ${r} цифр.`; await w(1100);
+      paint(0, l, 'lo', l, r); for (let i = l; i < r; i++) C[i].classList.add('hl');
+      eq.innerHTML = `h[${l}] · 10<sup>${k}</sup> = ${h[l]} · 10<sup>${k}</sup> = <b>${part}</b>`; note.textContent = `Первые ${l} цифр, сдвинутые на ${k} разрядов влево — ровно та часть h[${r}], которая лишняя.`; await w(1500);
+      for (let i = 0; i < n; i++) { C[i].classList.remove('hl', 'lo'); C[i].classList.toggle('found', i >= l && i < r); }
+      eq.innerHTML = `h[${r}] − h[${l}] · 10<sup>${k}</sup> = ${h[r]} − ${part} = <b>${res}</b>`;
+      note.innerHTML = `Это и есть цифры куска: «${S.slice(l, r)}»${S[l] === '0' ? ' (ведущий ноль не пишется)' : ''}. С буквами — то же самое, только p = 31 и всё по модулю M.`;
+    });
+  }
+  $('[data-o=go]', host).addEventListener('click', go);
+  $$('.num-in', host).forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }));
+  go();
+  return { stop(){ R.stop(); } };
+})();
+
+/* ================= collisions: birthday paradox + a real collision ================= */
+const collideDemo = (() => {
+  const host = $('#collideDemo');
+  const MODS = [['101', 101], ['10⁹ + 7', BIGM], ['два модуля ≈ 10¹⁸', 1e9 * 998244353]];
+  let mi = 1;
+  host.innerHTML = `<div class="row ctl-row">
+      <span class="lbl">Разных строк k =</span><input class="num-in wide" inputmode="numeric" data-in="k" value="200000" aria-label="число строк">
+      <span class="lbl">M:</span><div class="seg" data-o="mod">${MODS.map(([t], i) => `<button type="button" data-mi="${i}" aria-pressed="${i === mi}">${t}</button>`).join('')}</div>
+    </div>
+    <div class="eq" data-o="calc">&nbsp;</div>
+    <div class="row ctl-row"><button class="btn primary" type="button" data-o="find">🔍 Найти коллизию</button><span class="muted tiny">перебираем случайные слова из 8 букв, пока хеши двух разных не совпадут</span></div>
+    <div class="eq" data-o="pair">&nbsp;</div>`;
+  const calc = $('[data-o=calc]', host), pair = $('[data-o=pair]', host);
+  function upd(){
+    const t = $('[data-in=k]', host).value.trim().replace(/\s/g, '');
+    if (!/^\d{1,9}$/.test(t) || +t < 2) { calc.textContent = 'Введите k от 2 до 999 999 999.'; return; }
+    const k = +t, M = MODS[mi][1], pairs = k * (k - 1) / 2, e = pairs / M, pr = 1 - Math.exp(-e);
+    calc.innerHTML = `пар: ${big(pairs)} · ожидаемо коллизий ≈ <b>${e >= 100 ? big(Math.round(e)) : e >= 0.01 ? e.toFixed(2).replace('.', ',') : big(1 / e).replace(/^/, '1 / ')}</b> · вероятность хотя бы одной <b>${pr > 0.9999 ? '≈ 100 %' : pr < 1e-6 ? '≈ 0 %' : (pr * 100).toFixed(pr < 0.01 ? 4 : 1).replace('.', ',') + ' %'}</b>`;
+  }
+  function find(){
+    if (mi === 2) { pair.textContent = 'Двойной хеш так не взломать: понадобилось бы около 10⁹ слов.'; return; }
+    const M = MODS[mi][1], seen = new Map(), L = 8;
+    for (let n = 1; n <= 300000; n++) {
+      let w = ''; for (let i = 0; i < L; i++) w += String.fromCharCode(97 + Math.floor(Math.random() * 26));
+      const x = hashOf(w, M), o = seen.get(x);
+      if (o !== undefined && o !== w) { pair.innerHTML = `«<b>${o}</b>» и «<b>${w}</b>»: у обоих h = ${fmt(x)} (M = ${MODS[mi][0]}). Перебрали ${fmt(n)} слов.`; return; }
+      seen.set(x, w);
+    }
+    pair.textContent = 'Не повезло — нажмите ещё раз.';
+  }
+  $('[data-in=k]', host).addEventListener('input', upd);
+  $('[data-o=mod]', host).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; mi = +b.dataset.mi; $$('[data-mi]', host).forEach(x => x.setAttribute('aria-pressed', String(x === b))); upd(); pair.innerHTML = '&nbsp;'; });
+  $('[data-o=find]', host).addEventListener('click', find);
+  upd();
+})();
+
+/* ================= reveal one cell ================= */
+document.addEventListener('click', e => { const b = e.target.closest('.cell-reveal'); if (b) { const s = document.createElement('b'); s.className = 'cell-val'; s.textContent = b.dataset.v; b.replaceWith(s); } });
+
+/* ================= quiz ================= */
+$$('.q').forEach(q => {
+  $$('.opt', q).forEach(b => b.addEventListener('click', () => {
+    $$('.opt', q).forEach(o => o.classList.remove('wrong'));
+    if (b.hasAttribute('data-right')) { b.classList.add('right'); $('.why', q).hidden = false; }
+    else b.classList.add('wrong');
+  }));
+});
+
+
+/* ================= practice tasks ================= */
+function showResults(fb, res){
+  const all = res.every(r => r.ok);
+  fb.innerHTML = `<ul class="results">${res.map(r => `<li class="${r.ok ? 'ok' : 'no'}"><span class="ic">${r.ok ? '✓' : '✗'}</span><span>${esc(r.label)}${!r.ok && r.msg ? `<small>${esc(r.msg)}</small>` : ''}</span></li>`).join('')}</ul>${all ? '<p class="win">Отлично! Задание выполнено.</p>' : ''}`;
+  return all;
+}
+const numVal = i => i.value.trim() === '' ? NaN : Number(i.value.trim().replace(/\s/g, '').replace(',', '.'));
+function mark(inp, ok){ inp.classList.toggle('good', ok); inp.classList.toggle('badv', !ok); }
+function inputsTask(host, html, items, key){
+  host.innerHTML = html;
+  const ins = $$('input, select', host);
+  const saved = (store.get(key) || '').split('|');
+  const ev = x => x.tagName === 'SELECT' ? 'change' : 'input';
+  ins.forEach((x, i) => { if (saved[i]) x.value = saved[i]; x.addEventListener(ev(x), () => { x.classList.remove('good', 'badv'); store.set(key, ins.map(y => y.value).join('|')); }); });
+  return {
+    check(){ return items.map((it, i) => { const v = ins[i].tagName === 'SELECT' ? ins[i].value : numVal(ins[i]), ok = v === it.want; mark(ins[i], ok); return { label:it.label, ok, msg:it.msg }; }); },
+    reset(){ ins.forEach(x => { x.value = ''; x.classList.remove('good', 'badv'); }); store.del(key); }
+  };
+}
+const selectHTML = (opts, label) => `<select aria-label="${esc(label)}"><option value="">— выберите —</option>${opts.map(o => `<option>${esc(o)}</option>`).join('')}</select>`;
+const pre = src => `<pre class="code nonum">${src.split('\n').map(l => `<span class="ln">${hlLine(l)}</span>`).join('')}</pre>`;
+const T2S = '2718281828';
+const TASKS = [
+  { id:'horner', title:'Хеш по шагам', uses:['p = 31', 'M = 101'],
+    lead:'Коды букв: a = 1, b = 2, c = 3. Основание <code>p = 31</code>, модуль <code>M = 101</code>. Посчитайте хеши по формуле <code>h = (h · 31 + код) % 101</code>, начиная с h = 0.',
+    steps:['Идите по буквам слева направо.', 'После каждой буквы берите остаток от деления на 101.', 'Сравните хеши и подумайте, что они говорят о строках.'],
+    hint:'«ab»: после a h = 1, после b h = 1 · 31 + 2 = 33. Для «abc» продолжите с 33: 33 · 31 + 3 = 1026, а 1026 % 101 — остаток после вычитания 101 · 10.',
+    build(host){
+      return inputsTask(host, `<div class="qa">
+        <label><span>h(«ab») =</span><input class="num-in" inputmode="numeric" aria-label="хеш ab"></label>
+        <label><span>h(«ba») =</span><input class="num-in" inputmode="numeric" aria-label="хеш ba"></label>
+        <label><span>h(«abc») =</span><input class="num-in" inputmode="numeric" aria-label="хеш abc"></label>
+        <label><span>h(«cab») =</span><input class="num-in" inputmode="numeric" aria-label="хеш cab"></label>
+        <label><span>h(«ab») ≠ h(«ba»), значит строки</span>${selectHTML(['точно разные', 'могут быть равны'], 'вывод о разных хешах')}</label>
+        <label><span>Если хеши двух строк равны, то строки</span>${selectHTML(['точно равны', 'равны или это коллизия'], 'вывод о равных хешах')}</label></div>`,
+        [{ label:'h(«ab»)', want:33, msg:'1 · 31 + 2.' }, { label:'h(«ba»)', want:63, msg:'2 · 31 + 1.' },
+         { label:'h(«abc»)', want:16, msg:'(33 · 31 + 3) % 101.' }, { label:'h(«cab»)', want:88, msg:'c = 3, потом (3 · 31 + 1), потом ещё раз · 31 + 2 и остаток.' },
+         { label:'разные хеши', want:'точно разные', msg:'Равные строки всегда дают равные хеши.' },
+         { label:'равные хеши', want:'равны или это коллизия', msg:'Остатков всего 101, а строк — бесконечно много.' }], 'ol-sh-t1');
+    } },
+  { id:'digits', title:'Цифры и префиксы', uses:['h[i]', 'h[r] − h[l]·10ᵏ'],
+    lead:`Строка из цифр <code>s = «${T2S}»</code>, индексы с 0, основание p = 10 (без модуля). <code>h[i]</code> — число из первых i цифр. Кусок [l, r) — цифры с l до r − 1.`,
+    steps:['Выпишите нужные префиксы h[i].', 'Посчитайте h[r] − h[l] · 10<sup>r − l</sup>.', 'Сравните два куска по их числам.'],
+    hint:'h[4] — это первые четыре цифры: 2, 7, 1, 8. Для куска [4, 7) из h[7] вычитаем h[4], сдвинутое на 7 − 4 = 3 разряда.',
+    build(host){
+      return inputsTask(host, `<div class="arr sh-arr sm">${letterCells(T2S)}</div>
+        <div class="qa"><label><span>h[4] =</span><input class="num-in wide" inputmode="numeric" aria-label="h 4"></label>
+        <label><span>h[7] =</span><input class="num-in wide" inputmode="numeric" aria-label="h 7"></label>
+        <label><span>для [4, 7) h[4] умножаем на 10 в степени</span><input class="num-in" inputmode="numeric" aria-label="степень"></label>
+        <label><span>число куска [4, 7) =</span><input class="num-in wide" inputmode="numeric" aria-label="кусок 4 7"></label>
+        <label><span>число куска [2, 6) =</span><input class="num-in wide" inputmode="numeric" aria-label="кусок 2 6"></label>
+        <label><span>Куски [3, 6) и [7, 10) равны?</span>${selectHTML(['Да', 'Нет'], 'равны ли куски')}</label></div>`,
+        [{ label:'h[4]', want:2718, msg:'Первые 4 цифры подряд.' }, { label:'h[7]', want:2718281, msg:'Первые 7 цифр подряд.' },
+         { label:'степень', want:3, msg:'r − l.' }, { label:'кусок [4, 7)', want:281, msg:'h[7] − h[4] · 1000.' },
+         { label:'кусок [2, 6)', want:1828, msg:'h[6] − h[2] · 10⁴.' }, { label:'[3, 6) и [7, 10)', want:'Да', msg:'Посчитайте оба числа по формуле и сравните.' }], 'ol-sh-t2');
+    } },
+  { id:'collide', title:'Сколько коллизий', uses:['M значений', 'k² / 2 пар'],
+    lead:'Хеш — остаток по модулю M, то есть число от 0 до M − 1. Оцените, когда коллизия неизбежна или вероятна.',
+    steps:['Посчитайте, сколько разных значений у хеша.', 'Число пар из k строк — k · (k − 1) / 2, примерно k² / 2.', 'Ожидаемое число коллизий ≈ пары / M.'],
+    hint:'Принцип Дирихле: если кроликов больше, чем клеток, в какой-то клетке их хотя бы два. Для k = 10⁵: пар ≈ 5·10⁹, делим на 10⁹.',
+    build(host){
+      return inputsTask(host, `<div class="qa">
+        <label><span>M = 101: сколько разных значений у хеша?</span><input class="num-in" inputmode="numeric" aria-label="значений"></label>
+        <label><span>Сколько разных слов гарантируют коллизию при M = 101?</span><input class="num-in" inputmode="numeric" aria-label="слов для коллизии"></label>
+        <label><span>M ≈ 10⁹, k = 10⁵ строк, все пары: коллизий ≈</span><input class="num-in" inputmode="numeric" aria-label="ожидаемо коллизий"></label>
+        <label><span>Один модуль 10⁹ + 7 для 2·10⁵ кусков «все со всеми» — надёжно?</span>${selectHTML(['Да', 'Нет'], 'один модуль')}</label>
+        <label><span>Два модуля для тех же кусков — надёжно?</span>${selectHTML(['Да', 'Нет'], 'два модуля')}</label></div>`,
+        [{ label:'значений при M = 101', want:101, msg:'Остатки от 0 до 100.' }, { label:'слов для коллизии', want:102, msg:'На одно больше, чем значений.' },
+         { label:'ожидаемо коллизий', want:5, msg:'(10⁵)² / 2 = 5·10⁹, делим на 10⁹.' },
+         { label:'один модуль', want:'Нет', msg:'Пар ≈ 2·10¹⁰ — ожидаемо около 20 коллизий.' },
+         { label:'два модуля', want:'Да', msg:'Пространство ≈ 10¹⁸: ожидаемо 2·10⁻⁸ коллизий.' }], 'ol-sh-t3');
+    } },
+  { id:'time', title:'Перебор или хеши', uses:['n · m', 'O(n + m)'],
+    lead:'s — 10<sup>5</sup> букв «a», t — 5·10<sup>4</sup> букв «a». Ищем все вхождения t в s. Сравните простое решение и хеши. Считаем, что за секунду делается около 10<sup>8</sup> действий.',
+    steps:['Сколько позиций i, где t целиком помещается в s?', 'Простое решение на каждой позиции сравнивает все буквы t.', 'Хеши: подготовка за n шагов и по одному сравнению чисел на позицию.'],
+    hint:'Позиции — от 0 до n − m включительно. На строке из одних «a» break не срабатывает: на каждой позиции совпадают все m букв.',
+    build(host){
+      return inputsTask(host, `<div class="qa">
+        <label><span>Сколько позиций проверяем?</span><input class="num-in wide" inputmode="numeric" aria-label="позиций"></label>
+        <label><span>Простое решение: сравнений букв всего</span><input class="num-in wide" inputmode="numeric" aria-label="сравнений букв"></label>
+        <label><span>Простое решение успеет за 1 с?</span>${selectHTML(['Да', 'Нет'], 'простое решение')}</label>
+        <label><span>Хеши: шагов на подсчёт h и pw</span><input class="num-in wide" inputmode="numeric" aria-label="шагов подготовки"></label>
+        <label><span>Решение с хешами успеет за 1 с?</span>${selectHTML(['Да', 'Нет'], 'хеши')}</label></div>`,
+        [{ label:'позиций', want:50001, msg:'n − m + 1.' }, { label:'сравнений букв', want:2500050000, msg:'Позиций · m.' },
+         { label:'простое решение', want:'Нет', msg:'2,5·10⁹ — это около 25 секунд.' },
+         { label:'подготовка', want:100000, msg:'Один шаг на каждую букву s.' },
+         { label:'хеши', want:'Да', msg:'Около 1,5·10⁵ действий — мгновенно.' }], 'ol-sh-t4');
+    } }
+];
+
+
+const probsSlide = $('#probsSlide'), taskList = $('#tasklist');
+const doneKey = t => 'ol-sh-done-' + t.id;
+function drawTaskList(){
+  taskList.innerHTML = TASKS.map((t, n) => `<li><button type="button" data-n="${n}"><span>${n + 1}. ${esc(t.title)}</span><span class="chips">${store.get(doneKey(t)) ? '<span class="done-mark">✓ готово</span>' : t.uses.map(u => `<span class="chip">${esc(u)}</span>`).join('')}</span></button></li>`).join('');
+}
+TASKS.forEach((t, n) => {
+  const sec = document.createElement('section');
+  sec.className = 'slide task'; sec.dataset.title = t.title; sec.dataset.task = t.id;
+  sec.innerHTML = `
+  <div class="slide-inner">
+    <header class="slide-head">
+      <div class="stack" style="gap:10px"><p class="eyebrow">Практика · задание ${n + 1} из ${TASKS.length}</p><h2>${esc(t.title)}</h2></div>
+      <div class="chips">${t.uses.map(u => `<span class="chip">${esc(u)}</span>`).join('')}</div>
+    </header>
+    <div class="split">
+      <div class="stack">
+        <p class="lead">${t.lead}</p>
+        <ul class="steps">${t.steps.map(s => `<li>${s}</li>`).join('')}</ul>
+        <details class="hint"><summary>Нужна подсказка?</summary><p>${t.hint}</p></details>
+        <div class="row">
+          <button class="btn primary check" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>Проверить</button>
+          <button class="btn reset" type="button">Сначала</button>
+        </div>
+        <div class="feedback" role="status" aria-live="polite"></div>
+      </div>
+      <div class="stack"><div class="task-host stack"></div></div>
+    </div>
+  </div>`;
+  probsSlide.before(sec);
+  const fb = $('.feedback', sec), api = t.build($('.task-host', sec));
+  $('.check', sec).addEventListener('click', () => { if (showResults(fb, api.check())) { store.set(doneKey(t), '1'); drawTaskList(); } });
+  $('.reset', sec).addEventListener('click', () => { if (confirm('Начать задание заново?')) { api.reset(); fb.innerHTML = ''; store.del(doneKey(t)); drawTaskList(); } });
+});
+drawTaskList();
+taskList.addEventListener('click', e => { const b = e.target.closest('button'); if (b) goTo(slides.findIndex(s => s.dataset.task === TASKS[+b.dataset.n].id)); });
+
+
+/* ================= real problems: statement + editor + online tests ================= */
+const PROBS = [
+  { id:'shift', title:'Циклический сдвиг', src:'задача урока', url:'', tag:'хеш s + s',
+    story:'Циклический сдвиг строки на k: первые k букв переезжают в конец (сдвиг «abcde» на 2 — «cdeab»). Даны строки <b>s</b> и <b>t</b> одной длины. Найдите <b>наименьшее</b> k, при котором сдвиг s на k равен t.',
+    input:'В первой строке — s, во второй — t. Обе из строчных латинских букв, одной длины n.',
+    output:'Наименьшее k (0 ≤ k &lt; n) или <code>-1</code>, если t не является сдвигом s.',
+    limits:'1 ≤ n ≤ 2·10⁵.',
+    hint:'Все сдвиги s — это куски длины n строки s + s. Посчитайте префиксные хеши для s + s (длина 2n) и хеш t, затем проверьте k = 0, 1, …, n − 1 по порядку. Простое сравнение букв на каждом сдвиге — это до n² действий.' },
+  { id:'same', title:'Одинаковые куски', src:'задача урока', url:'', tag:'get(l, r)',
+    story:'Дана строка <b>s</b> и <b>q</b> вопросов <code>a b len</code>: равны ли два куска длины len, которые начинаются в позициях a и b?',
+    input:'В первой строке — s из строчных латинских букв, во второй — q. Далее q строк <code>a b len</code>. Позиции — с 1, куски целиком лежат в строке.',
+    output:'Для каждого вопроса — <code>YES</code> или <code>NO</code> в отдельной строке.',
+    limits:'1 ≤ |s| ≤ 2·10⁵;  1 ≤ q ≤ 2·10⁵.',
+    hint:'Заготовка со слайда «Код»: h, pw и get(l, r). Не забудьте, что позиции с 1. Для быстрого ввода добавьте ios::sync_with_stdio(false) и cin.tie(nullptr). Осторожно: хеш без модуля на unsigned long long не пройдёт один из тестов.' },
+  { id:'kdist', title:'Разные кусочки', src:'задача урока', url:'', tag:'двойной хеш',
+    story:'Дана строка <b>s</b> длины n и число <b>k</b>. Сколько <b>различных</b> строк среди всех её кусков длины k? Например, у «abacaba» куски длины 3: aba, bac, aca, cab, aba — различных 4.',
+    input:'В первой строке — <code>n k</code>, во второй — s из строчных латинских букв.',
+    output:'Одно число — количество различных кусков длины k.',
+    limits:'1 ≤ k ≤ n ≤ 2·10⁵.',
+    hint:'Посчитайте хеш каждого куска длины k, отсортируйте и удалите повторы (sort + unique). Хешей 2·10⁵, а сравниваются «все со всеми» — с одним модулем будут коллизии. Возьмите два модуля (10⁹ + 7 и 998244353) и склейте пару в одно число x * 998244353 + y.' }
+];
+
+
+const JUDGE_URL = 'https://wandbox.org/api/compile.json';
+const VERDICT = { AC:'верно', WA:'неверный ответ', TL:'превышено время (2 с)', RE:'ошибка выполнения' };
+const solvedKey = p => 'ol-sh-solved-' + p.id;
+const JUDGE_BUSY = /OCI runtime|Resource temporarily unavailable|clone:/i;
+async function judgeRun(code, inputs, onWait){
+  for (let attempt = 1; ; attempt++) {
+    let r = null;
+    try {
+      r = await fetch(JUDGE_URL, { method:'POST', headers:{ 'Content-Type':'application/json' },
+        body: JSON.stringify({ compiler:'gcc-13.2.0', options:'c++17', 'compiler-option-raw':'-O2', code: code + '\n' + HARNESS, stdin: inputs.join('\n@@@\n') }) });
+    } catch (e) { if (attempt >= 3) throw e; }
+    if (r && r.ok) {
+      const j = await r.json(), out = j.program_output || '';
+      if (out.includes('@@@RESULT ')) return { results: out.split('@@@RESULT ').slice(1).map(p => { const nl = p.indexOf('\n'); return { v: p.slice(0, nl).split(' ')[1], out: p.slice(nl + 1).replace(/\n$/, '') }; }) };
+      if (j.compiler_error && String(j.status) !== '126') return { compile: j.compiler_error };
+      if (!JUDGE_BUSY.test((j.program_error || '') + (j.compiler_message || ''))) return { compile: j.compiler_error || j.compiler_message || j.program_error || 'Программа не запустилась.' };
+    } else if (r && r.status < 500 && r.status !== 429) throw new Error('HTTP ' + r.status);
+    if (attempt >= 4) return { busy: true };
+    if (onWait) onWait(attempt);
+    await new Promise(res => setTimeout(res, 2500 * attempt + Math.random() * 2500));
+  }
+}
+const sameOut = (a, b) => { if (b.startsWith('#H ')) return a.trim() === b.trim(); const x = a.trim().split(/\s+/), y = b.trim().split(/\s+/); return x.length === y.length && x.every((t, i) => t === y[i]); };
+/* auto-closing brackets and quotes: ( [ { " ' — runs before the editor's own key handler */
+const PAIRS = { '(':')', '[':']', '{':'}', '"':'"', "'":"'" };
+const CLOSERS = new Set([')', ']', '}', '"', "'"]);
+function autoPairs(ta){
+  ta.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    const a = ta.selectionStart, b = ta.selectionEnd, v = ta.value, prev = v[a - 1] || '', next = v[b] || '', k = e.key;
+    const done = p => { if (p !== undefined) ta.setSelectionRange(p, p); e.preventDefault(); e.stopImmediatePropagation(); ta.dispatchEvent(new Event('input')); };
+    if (a !== b) {
+      if (PAIRS[k]) { ta.setRangeText(k + v.slice(a, b) + PAIRS[k], a, b, 'end'); ta.setSelectionRange(a + 1, b + 1); done(); }
+      return;
+    }
+    if (CLOSERS.has(k) && next === k) return done(a + 1);                  // type over an auto-inserted closer
+    if (PAIRS[k]) {
+      if (!/^$|[\s)\]};,:]/.test(next)) return;                             // only before a space, a closer or the line end
+      if ((k === '"' || k === "'") && /[\w\\]/.test(prev)) return;          // don't pair quotes right after a letter or a backslash
+      ta.setRangeText(k + PAIRS[k], a, b, 'start'); return done(a + 1);
+    }
+    if (k === 'Backspace' && PAIRS[prev] && PAIRS[prev] === next) { ta.setRangeText('', a - 1, a + 1, 'start'); return done(a - 1); }
+    if (k === 'Enter' && PAIRS[prev] && PAIRS[prev] === next && prev !== '"' && prev !== "'") {
+      const ind = v.slice(v.lastIndexOf('\n', a - 1) + 1, a).match(/^[ \t]*/)[0];
+      ta.setRangeText('\n' + ind + '    \n' + ind, a, b, 'start'); return done(a + 1 + ind.length + 4);
+    }
+  });
+}
+function Editor(host, key){
+  host.innerHTML = '<div class="ed"><pre class="ed-gut" aria-hidden="true"></pre><pre class="ed-hl" aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Код решения на C++. Tab — отступ, Esc — выйти из редактора"></textarea></div>';
+  const ta = $('textarea', host), gut = $('.ed-gut', host), hl = $('.ed-hl', host);
+  const sync = () => { gut.scrollTop = hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft; };
+  ta.value = store.get(key) ?? TEMPLATE;
+  const lines = () => { const L = ta.value.split('\n'); gut.textContent = L.map((_, i) => i + 1).join('\n'); hl.innerHTML = L.map(hlLine).join('\n') + '\n '; sync(); };
+  const insert = t => { ta.setRangeText(t, ta.selectionStart, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input')); };
+  ta.addEventListener('input', () => { lines(); store.set(key, ta.value); });
+  ta.addEventListener('scroll', sync);
+  autoPairs(ta);
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Escape') ta.blur();
+    else if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); insert('    '); }
+    else if (e.key === 'Enter' && !e.ctrlKey && !e.metaKey) {
+      const before = ta.value.slice(0, ta.selectionStart), line = before.slice(before.lastIndexOf('\n') + 1);
+      e.preventDefault(); insert('\n' + line.match(/^[ \t]*/)[0] + (/\{\s*$/.test(line) ? '    ' : ''));
+    } else if (e.key === '}' ) {
+      const before = ta.value.slice(0, ta.selectionStart), line = before.slice(before.lastIndexOf('\n') + 1);
+      if (/^ {4,}$/.test(line)) { e.preventDefault(); ta.setRangeText('', ta.selectionStart - 4, ta.selectionStart, 'end'); insert('}'); }
+    }
+  });
+  lines();
+  return { get: () => ta.value, reset(){ ta.value = TEMPLATE; ta.dispatchEvent(new Event('input')); } };
+}
+const probsHost = $('#probs');
+function drawProbList(){
+  probsHost.innerHTML = PROBS.map((p, n) => `<div class="prob"><div class="top"><button type="button" class="prob-go" data-go="${p.id}">${n + 1}. ${esc(p.title)} →</button>
+    ${p.url ? `<a class="src" href="${p.url}" target="_blank" rel="noopener">${esc(p.src)} ↗</a>` : `<span class="src">${esc(p.src)}</span>`}</div>
+    <div class="chips"><span class="chip">${esc(p.tag)}</span>${store.get(solvedKey(p)) ? '<span class="done-mark">✓ решено</span>' : ''}</div></div>`).join('');
+}
+drawProbList();
+probsHost.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) goTo(slides.findIndex(s => s.dataset.prob === b.dataset.go)); });
+const summarySlide = $('#summary');
+PROBS.forEach((p, n) => {
+  const tests = TESTS[p.id], k = tests.length, sec = document.createElement('section');
+  sec.className = 'slide judge'; sec.dataset.title = p.title; sec.dataset.prob = p.id;
+  sec.innerHTML = `
+  <div class="slide-inner">
+    <header class="slide-head">
+      <div class="stack" style="gap:10px"><p class="eyebrow">Задача ${n + 1} из ${PROBS.length} · ${esc(p.tag)}</p><h2>${esc(p.title)}</h2></div>
+      ${p.url ? `<a class="src-link" href="${p.url}" target="_blank" rel="noopener">Оригинал: ${esc(p.src)} ↗</a>` : ''}
+    </header>
+    <div class="split judge-split">
+      <div class="stack statement">
+        <p class="lead">${p.story}</p>
+        <h3>Входные данные</h3><p>${p.input}</p>
+        <h3>Выходные данные</h3><p>${p.output}</p>
+        <h3>Ограничения</h3><p class="lim">${p.limits}</p>
+        <h3>Пример — тест 1</h3>
+        <div class="sample"><div><span>Ввод</span><pre class="io-pre">${esc(tests[0].in)}</pre></div><div><span>Вывод</span><pre class="io-pre">${esc(tests[0].out)}</pre></div></div>
+        <details class="hint"><summary>Нужна подсказка?</summary><p>${esc(p.hint)}</p></details>
+      </div>
+      <div class="stack judge-side">
+        <div class="ed-host"></div>
+        <div class="row">
+          <button class="btn primary" type="button" data-a="check">✓ Проверить на ${k} тестах</button>
+          <button class="btn" type="button" data-a="run">▶ Запустить</button>
+          <button class="btn small" type="button" data-a="tpl">Шаблон</button>
+        </div>
+        <details class="own-in"><summary>Свой ввод для «Запустить»</summary><textarea class="own" spellcheck="false" aria-label="Свой ввод">${esc(tests[0].in)}</textarea></details>
+        <div class="verdicts" role="status" aria-live="polite"></div>
+        <p class="muted tiny">Тест 1 открыт, остальные ${k - 1} скрыты. Код компилируется на сервере wandbox.org (GCC 13, C++17, лимит 2 с на тест). Проверка занимает 10–20 секунд.</p>
+      </div>
+    </div>
+  </div>`;
+  summarySlide.before(sec);
+  const ed = Editor($('.ed-host', sec), 'ol-sh-code-' + p.id), box = $('.verdicts', sec), btns = $$('[data-a]', sec);
+  const busy = on => { btns.forEach(b => { b.disabled = on; }); if (on) box.innerHTML = '<p class="judging"><span class="spin"></span>Компилируем и проверяем… 10–20 секунд</p>'; };
+  const waitMsg = n => { const p = $('.judging', sec); if (p) p.lastChild.textContent = `Сервер проверки занят, пробуем ещё раз (${n + 1} из 4)…`; };
+  const busyMsg = () => { box.innerHTML = '<p class="verdict no">✗ Сервер проверки сейчас перегружен.</p><p class="muted">Наверное, проверяет весь класс сразу. Подождите минуту и нажмите ещё раз — код сохранён.</p>'; };
+  const fail = () => { box.innerHTML = '<p class="verdict no">✗ Не удалось связаться с сервером проверки.</p><p class="muted">Проверьте интернет и попробуйте ещё раз через минуту.</p>'; };
+  const compileErr = msg => { box.innerHTML = `<p class="verdict no">✗ Ошибка компиляции</p><pre class="cerr">${esc(msg.replace(/prog\.cc:(\d+):(\d+):/g, 'строка $1:').replace(/prog\.cc: ?/g, ''))}</pre>`; };
+  $('[data-a=tpl]', sec).addEventListener('click', () => { if (confirm('Заменить код на чистый шаблон?')) { ed.reset(); box.innerHTML = ''; } });
+  $('[data-a=run]', sec).addEventListener('click', async () => {
+    busy(true);
+    try {
+      const r = await judgeRun(ed.get(), [$('.own', sec).value], waitMsg);
+      if (r.busy) return busyMsg();
+      if (r.compile) return compileErr(r.compile);
+      const x = r.results[0];
+      box.innerHTML = `${x.v !== 'OK' ? `<p class="verdict no">✗ ${VERDICT[x.v]}</p>` : ''}<span class="io-cap">Вывод программы</span><pre class="io-pre">${esc(x.out) || '<span class="muted">(пусто)</span>'}</pre>`;
+    } catch (e) { fail(); } finally { btns.forEach(b => { b.disabled = false; }); }
+  });
+  $('[data-a=check]', sec).addEventListener('click', async () => {
+    busy(true);
+    try {
+      const r = await judgeRun(ed.get(), tests.map(t => t.in), waitMsg);
+      if (r.busy) return busyMsg();
+      if (r.compile) return compileErr(r.compile);
+      const res = tests.map((t, i) => { const x = r.results[i] || { v:'RE', out:'' }; return { v: x.v === 'OK' ? (sameOut(x.out, t.out) ? 'AC' : 'WA') : x.v, out: x.out }; });
+      const passed = res.filter(x => x.v === 'AC').length, all = passed === k;
+      let html = `<p class="verdict ${all ? 'ok' : 'no'}">${all ? '✓' : '✗'} Пройдено ${passed} из ${k}</p><ul class="tests">${res.map((x, i) => `<li class="${x.v === 'AC' ? 'ok' : 'no'}">Тест ${i + 1}${i ? '' : ' · открытый'}<small>${VERDICT[x.v]}</small></li>`).join('')}</ul>`;
+      if (res[0].v === 'WA') html += `<div class="diff"><div><span>Ввод</span><pre class="io-pre">${esc(tests[0].in)}</pre></div><div><span>Ожидалось</span><pre class="io-pre">${esc(tests[0].out)}</pre></div><div><span>Ваш вывод</span><pre class="io-pre">${esc(res[0].out)}</pre></div></div>`;
+      else if (!all && res[0].v === 'AC') html += '<p class="muted">Открытый тест проходит, а скрытые — нет? Проверьте переполнение (<code>long long</code>), крайние случаи (n = 1) и скорость: решение должно укладываться в 2 секунды.</p>';
+      if (all) { html += '<p class="win">Все тесты пройдены! Задача решена.</p>'; store.set(solvedKey(p), '1'); drawProbList(); }
+      box.innerHTML = html;
+    } catch (e) { fail(); } finally { btns.forEach(b => { b.disabled = false; }); }
+  });
+});
+
+/* ================= Home button on every slide ================= */
+const HOME_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>';
+$$('.slide-inner').forEach(inner => inner.insertAdjacentHTML('afterbegin', `<a class="home-btn" href="../" aria-label="Главная страница: все уроки">${HOME_IC}<span>Домой</span></a>`));
+
+/* ================= navigation ================= */
+const slides = [...document.querySelectorAll('.slide')];
+const prevBtn = document.getElementById('prev'), nextBtn = document.getElementById('next');
+const countEl = document.getElementById('count'), titleEl = document.getElementById('stitle'), progEl = document.getElementById('prog');
+let cur = -1;
+function enter(sec){
+  if (sec.querySelector('#hero')) hero.start();
+}
+function leave(){ hero.stop(); hornerDemo.stop(); prefixDemo.stop(); }
+function goTo(n, fromHash){
+  n = Math.max(0, Math.min(slides.length - 1, n));
+  if (n === cur) return;
+  const prev = cur; cur = n;
+  slides.forEach((s, i) => { s.classList.toggle('active', i === n); s.classList.toggle('before', i < n); s.setAttribute('aria-hidden', String(i !== n)); s.inert = i !== n; });
+  slides[n].scrollTop = 0;
+  countEl.textContent = `${n + 1} / ${slides.length}`;
+  titleEl.textContent = slides[n].dataset.title || '';
+  progEl.style.width = `${((n + 1) / slides.length) * 100}%`;
+  prevBtn.disabled = n === 0; nextBtn.disabled = n === slides.length - 1;
+  if (prev >= 0) leave(slides[prev]);
+  setTimeout(() => { if (cur === n) enter(slides[n]); }, 60);
+  if (!fromHash) { ignoreHash = true; location.hash = 'slide-' + (n + 1); }
+}
+let ignoreHash = false;
+const fromLocation = () => { const m = location.hash.match(/^#slide-(\d+)$/); return m ? +m[1] - 1 : 0; };
+window.addEventListener('hashchange', () => { if (ignoreHash) { ignoreHash = false; return; } goTo(fromLocation(), true); });
+prevBtn.addEventListener('click', () => goTo(cur - 1));
+nextBtn.addEventListener('click', () => goTo(cur + 1));
+document.addEventListener('keydown', e => {
+  const tg = e.target;
+  if (tg.closest && tg.closest('input, textarea, select, [contenteditable="true"], form')) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (['ArrowRight','PageDown'].includes(e.key) || (e.key === ' ' && !tg.closest('button, summary, a, label'))) { e.preventDefault(); goTo(cur + 1); }
+  else if (['ArrowLeft','PageUp'].includes(e.key)) { e.preventDefault(); goTo(cur - 1); }
+  else if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+  else if (e.key === 'End') { e.preventDefault(); goTo(slides.length - 1); }
+});
+let tx = null, ty = null;
+const deck = document.getElementById('deck');
+deck.addEventListener('touchstart', e => { if (e.target.closest('input, textarea, .ed, .code, .arr, .table-wrap, .io-pre')) { tx = null; return; } tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive:true });
+deck.addEventListener('touchend', e => {
+  if (tx === null) return;
+  const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) goTo(cur + (dx < 0 ? 1 : -1));
+  tx = null;
+}, { passive:true });
+
+goTo(fromLocation(), true);
+})();
+</script>
+<script>
+(function(){
+  var KEY = 'bilim-theme', order = ['auto', 'light', 'dark'];
+  var s = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var icons = {
+    auto: s + '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>',
+    light: s + '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    dark: s + '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'
+  };
+  var labels = { auto: 'Авто', light: 'Светлая', dark: 'Тёмная' };
+  function get(){ try { return localStorage.getItem(KEY) || 'auto'; } catch (e) { return 'auto'; } }
+  function apply(t){
+    var r = document.documentElement;
+    if (t === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', t);
+    try { localStorage.setItem(KEY, t); } catch (e) {}
+    document.querySelectorAll('.theme-btn').forEach(function(b){
+      b.innerHTML = icons[t] + '<span>' + labels[t] + '</span>';
+      b.setAttribute('aria-label', 'Тема: ' + labels[t] + '. Нажмите, чтобы сменить.');
+      b.title = 'Тема: ' + labels[t] + ' (нажмите, чтобы сменить)';
+    });
+  }
+  document.querySelectorAll('.theme-btn').forEach(function(b){
+    b.addEventListener('click', function(){ apply(order[(order.indexOf(get()) + 1) % 3]); });
+  });
+  apply(get());
+})();
+</script>
+</body>
+</html>
