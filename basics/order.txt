@@ -3,3 +3,4 @@ loops-brute-force.html
 arrays-lists.html
 nested-lists.html
 dict-set.html
+functions.html
