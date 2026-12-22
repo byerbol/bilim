@@ -576,6 +576,8 @@ input.mini.good{border-color:var(--hi); background:var(--hi-soft)} input.mini.ba
 .cond-row{display:flex; flex-wrap:wrap; gap:6px}
 @media (max-width:600px){ .buckets{grid-template-columns:repeat(3, minmax(0,1fr))} .bucket .el{font-size:.7rem} .el{font-size:.82rem; padding:4px 8px} }
 .row .stats{margin-left:auto; font:600 .9rem var(--mono); color:var(--muted)} .row .stats b{color:var(--ink, inherit)}
+/* phones: the bar takes two rows, so the Next button stays on screen */
+@media (max-width:620px){ .deck{overflow:clip} nav.bar{flex-wrap:wrap; justify-content:space-between; gap:8px 10px} nav.bar .bar-mid{order:1; flex:1 1 calc(100% - 170px)} nav.bar .theme-btn{order:2} #next{order:3} nav.bar .lang-sw{order:4} nav.bar .speed{order:5} nav.bar .speed button{padding:8px 5px} }
 </style>
 </head>
 <body>

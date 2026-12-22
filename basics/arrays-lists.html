@@ -537,6 +537,8 @@ input.mini.good{border-color:var(--hi); background:var(--hi-soft)} input.mini.ba
 #opsDemo .arr{min-height:96px}
 .cell .v{transition:background calc(.2s * var(--sp)), border-color calc(.2s * var(--sp)), opacity calc(.2s * var(--sp))}
 @media (max-width:600px){ #cntDemo .arr-row{grid-template-columns:minmax(0,1fr); gap:0} #cntDemo .arr-row > b{padding-bottom:0; text-align:left} }
+/* phones: the bar takes two rows, so the Next button stays on screen */
+@media (max-width:620px){ .deck{overflow:clip} nav.bar{flex-wrap:wrap; justify-content:space-between; gap:8px 10px} nav.bar .bar-mid{order:1; flex:1 1 calc(100% - 170px)} nav.bar .theme-btn{order:2} #next{order:3} nav.bar .lang-sw{order:4} nav.bar .speed{order:5} nav.bar .speed button{padding:8px 5px} }
 </style>
 </head>
 <body>

@@ -531,6 +531,8 @@ input.mini.good{border-color:var(--hi); background:var(--hi-soft)} input.mini.ba
 .tries thead th{position:sticky; top:0; z-index:1; background:var(--head)}
 .asks.grid2 .ask > .code{justify-self:stretch}
 .slide.judge .slide-head{flex-direction:row; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap}
+/* phones: the bar takes two rows, so the Next button stays on screen */
+@media (max-width:620px){ .deck{overflow:clip} nav.bar{flex-wrap:wrap; justify-content:space-between; gap:8px 10px} nav.bar .bar-mid{order:1; flex:1 1 calc(100% - 170px)} nav.bar .theme-btn{order:2} #next{order:3} nav.bar .lang-sw{order:4} nav.bar .speed{order:5} nav.bar .speed button{padding:8px 5px} }
 </style>
 </head>
 <body>

@@ -567,6 +567,8 @@ input.mini.good{border-color:var(--hi); background:var(--hi-soft)} input.mini.ba
 .alias-row .empty-row{font:600 .85rem var(--mono); color:var(--muted); border:1.5px dashed var(--line); border-radius:8px; padding:10px 14px}
 .out-line{font:600 .92rem var(--mono); padding:10px 14px; border-radius:10px; background:var(--surface); border:1px solid var(--line); overflow-x:auto; white-space:nowrap; min-height:1.6em}
 @media (max-width:600px){ .grid{--gc:36px} .grid .gcell .v{font-size:.88rem} .grid.small{--gc:30px} .gcell.ij .v{font-size:.66rem} }
+/* phones: the bar takes two rows, so the Next button stays on screen */
+@media (max-width:620px){ .deck{overflow:clip} nav.bar{flex-wrap:wrap; justify-content:space-between; gap:8px 10px} nav.bar .bar-mid{order:1; flex:1 1 calc(100% - 170px)} nav.bar .theme-btn{order:2} #next{order:3} nav.bar .lang-sw{order:4} nav.bar .speed{order:5} nav.bar .speed button{padding:8px 5px} }
 </style>
 </head>
 <body>
